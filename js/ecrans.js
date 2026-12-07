@@ -17,10 +17,12 @@ import {
   plageDureeCompacte,
   pluriel,
   pourcent,
+  sansAccents,
 } from './outils.js';
 import { recetteDuMemeNom, TYPES_LEVURE } from './recettes.js';
 import { aideAlerte, badge, ligneAction, message, noteCompacte, noteEditable, points, SYMBOLES, vide } from './composants.js';
-import { ICONES, ILLUSTRATIONS } from './ui.js';
+import { ICONES, ILLUSTRATIONS, PAYSAGE } from './ui.js';
+import { PALETTES } from './palettes.js';
 
 const coche = (vrai) => (vrai ? brut('checked') : '');
 const invalide = (message) => (message ? brut('aria-invalid="true"') : '');
@@ -38,6 +40,19 @@ export const enteteGrand = (titre, sousTitre = '', actions = null) => html`<div 
     ${sousTitre ? html`<p class="sous-titre">${sousTitre}</p>` : ''}
   </div>
   ${actions ? html`<div class="actions-rondes">${actions}</div>` : ''}
+</div>`;
+
+/**
+ * En-tête de l'écran Fournée, comme le haut de l'étiquette de Brasserie Ensen : le paysage du
+ * Naouri au lever du soleil, la frise de petits sommets (basilic et tomate), puis le nom lettré.
+ * Le titre de l'écran reste pour VoiceOver ; le lettrage, décoratif, lui est caché.
+ */
+export const enteteMarque = (titre, devise) => html`<div class="e-marque">
+  <div class="e-marque-paysage">${PAYSAGE}</div>
+  <div class="e-sommets" aria-hidden="true"></div>
+  <h1 class="e-cache">${titre}</h1>
+  <p class="e-lettrage" aria-hidden="true"><span class="e-lettrage-petit">PIZZERIA</span><span class="e-lettrage-grand">ENSEN</span></p>
+  <p class="e-marque-devise">${devise}</p>
 </div>`;
 
 export const enteteTitre = (titre, retour = null, droite = null) => html`<div class="barre-titre">
@@ -75,12 +90,28 @@ function chiffresRecette(r) {
   return chiffres(liste);
 }
 
-/** Contenu d'une carte recette : en-tête farine (nom, style, pâton), pied (chiffres clés). */
+/**
+ * Couleur du bandeau d'une carte, d'après le style de pizza (encre brune dessus : 5,2:1 au moins) :
+ * napolitaine en tomate, romaine et pinsa en basilic, teglia, pala et focaccia en croûte dorée.
+ */
+const COULEURS_STYLES = [
+  [/napol/, '#e8775c'],
+  [/romain|roman|pinsa/, '#9cb85c'],
+  [/teglia|pala|focac|sicil/, '#e2b45a'],
+  [/new york|detroit|chicago|americ/, '#d4843f'],
+];
+export function couleurStyle(style) {
+  const nom = sansAccents(String(style ?? '')).toLowerCase();
+  return COULEURS_STYLES.find(([motif]) => motif.test(nom))?.[1] ?? '#e9a24c';
+}
+const bandeauStyle = (style) => html`<span class="carte-bandeau" style="--style:${couleurStyle(style)}">${style || 'Pizza'}</span>`;
+
+/** Contenu d'une carte recette : bandeau du style, en-tête farine (nom, farine, pâton), pied (chiffres clés). */
 function contenuCarteRecette(r, { badge = '', marque = '' } = {}) {
-  return html`<span class="carte-tete">
+  return html`${bandeauStyle(r.style)}<span class="carte-tete">
       <span class="carte-texte">
         <strong class="carte-nom">${r.nom}</strong>
-        <small class="carte-sous">${[r.style, r.farine].filter(Boolean).join(' · ') || 'Recette'}</small>
+        ${r.farine ? html`<small class="carte-sous">${r.farine}</small>` : ''}
         ${marque}
       </span>
       <span class="carte-illus">${ILLUSTRATIONS.paton}${badge}</span>
@@ -350,6 +381,7 @@ export function ecranCarnet(etat) {
   return html`<ul class="liste-cartes">${fournees.map((e) => {
     const commentaire = e.resultat.commentaire.trim();
     return html`<li><a class="carte carte-lien" href="#/carnet/${e.id}">
+      ${bandeauStyle(e.recette.style ?? etat.donnees.recettes.find((r) => r.id === e.recette.id)?.style)}
       <span class="carte-tete">
         <span class="carte-texte">
           <strong class="carte-nom">${dateFournee(e.date)}</strong>
@@ -772,6 +804,22 @@ export function ecranReglages(etat) {
         )}
       </div>
       <p class="e-aide">Auto suit le réglage clair ou sombre de l’iPhone.</p>
+      <p class="e-libelle e-palettes-titre" id="titre-palettes">Couleurs</p>
+      <div class="e-palettes" role="radiogroup" aria-labelledby="titre-palettes">
+        ${PALETTES.map(
+          (p) => html`<label class="e-palette">
+            <input type="radio" name="palette" value="${p.id}" data-reglage="palette" ${coche(reglages.palette === p.id)}>
+            <span class="e-palette-apercu" data-palette="${p.id}" aria-hidden="true">
+              <span class="e-palette-ciel">${PAYSAGE}</span>
+              <span class="e-palette-frise"><span class="e-sommets"></span></span>
+              <span class="e-palette-page"><span class="e-palette-carte"></span><span class="e-palette-bouton"></span></span>
+            </span>
+            <span class="e-palette-nom">${p.nom}</span>
+            <span class="e-palette-desc">${p.description}</span>
+          </label>`,
+        )}
+      </div>
+      <p class="e-aide">Les bandeaux des styles de pizza gardent leurs couleurs.</p>
     </section>
     <section class="e-bloc">
       <h3 class="e-titre-section">Sauvegarde</h3>

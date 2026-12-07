@@ -16,13 +16,14 @@ test('sauvegarde : export puis restauration redonnent les mêmes données', () =
   const donnees = donneesInitiales();
   donnees.fournee.boules = 7;
   donnees.reglages.theme = 'sombre';
+  donnees.reglages.palette = 'majolique';
   const maintenant = new Date('2026-11-12T19:30:00Z');
   const texte = JSON.stringify(creerSauvegarde(donnees, maintenant));
   const { donnees: restaurees, exporteLe } = lireSauvegarde(texte);
   assert.equal(exporteLe, '2026-11-12T19:30:00.000Z');
   assert.deepEqual(restaurees.recettes, donnees.recettes);
   assert.deepEqual(restaurees.fournee, donnees.fournee);
-  assert.deepEqual(restaurees.reglages, { theme: 'sombre' });
+  assert.deepEqual(restaurees.reglages, { theme: 'sombre', palette: 'majolique' });
   assert.equal(restaurees.meta.derniereSauvegarde, exporteLe);
 });
 

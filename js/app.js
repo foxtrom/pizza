@@ -27,6 +27,7 @@ import {
   ecranRecettes,
   ecranReglages,
   enteteGrand,
+  enteteMarque,
   enteteTitre,
   etatResultat,
   texteLevure,
@@ -48,9 +49,11 @@ import {
 } from './recettes.js';
 import { ligneAction, SYMBOLES } from './composants.js';
 import { confirmer, fermerFeuille, ICONES, ouvrirFeuille, toast } from './ui.js';
+import { PALETTE_DEFAUT, PALETTES } from './palettes.js';
 
 const $ = (selecteur) => document.querySelector(selecteur);
 const CLE_THEME = 'pizzeria-theme'; // distincte de celle de Brasserie Ensen (même domaine github.io)
+const CLE_PALETTE = 'pizzeria-palette'; // idem (Brasserie Ensen : « ensen-palette »)
 
 const etat = {
   donnees: donneesVides(),
@@ -105,6 +108,36 @@ function appliquerTheme(theme) {
   } catch {
     /* stockage indisponible : le thème reste appliqué pour cette ouverture */
   }
+  majCouleurBarre();
+}
+
+/** Couleurs de l'appli (css/palettes.css) : « Farine », celle de base, ne pose pas d'attribut. */
+function appliquerPalette(palette) {
+  const choisie = palette && palette !== PALETTE_DEFAUT ? palette : null;
+  if (choisie) document.documentElement.dataset.palette = choisie;
+  else delete document.documentElement.dataset.palette;
+  try {
+    if (choisie) localStorage.setItem(CLE_PALETTE, choisie); // relue avant l'affichage, voir index.html
+    else localStorage.removeItem(CLE_PALETTE);
+  } catch {
+    /* stockage indisponible : la palette reste appliquée pour cette ouverture */
+  }
+  majCouleurBarre();
+}
+
+function appliquerApparence(reglages) {
+  appliquerTheme(reglages.theme);
+  appliquerPalette(reglages.palette);
+}
+
+/** Barre de Safari (theme-color) à la couleur du fond : palette, et thème choisi à la main. */
+function majCouleurBarre() {
+  const palette = PALETTES.find((p) => p.id === (document.documentElement.dataset.palette ?? PALETTE_DEFAUT)) ?? PALETTES[0];
+  const theme = document.documentElement.dataset.theme;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    const sombre = theme ? theme === 'sombre' : meta.media.includes('dark');
+    meta.content = palette.fond[sombre ? 'sombre' : 'clair'];
+  }
 }
 
 /* ================================================================== */
@@ -154,8 +187,8 @@ function afficher() {
   switch (route.page) {
     case '':
       onglet = 'fournee';
-      entete = enteteGrand('Fournée', 'Pizzeria Ensen · la pâte du jour');
-      collant = false; // grand titre : défile avec l'écran, comme sur iOS
+      entete = enteteMarque('Fournée', 'la pâte du jour');
+      collant = false; // en-tête de la pizzeria : défile avec l'écran
       contenu = ecranFournee(etat, etat.erreursFournee);
       break;
     case 'recap': {
@@ -560,7 +593,7 @@ function restaurer() {
         if (!ok) return;
         etat.donnees = donnees;
         etat.lectureImpossible = false;
-        appliquerTheme(donnees.reglages.theme);
+        appliquerApparence(donnees.reglages);
         await sauver();
         naviguer('#/');
         toast(`Sauvegarde restaurée : ${pluriel(donnees.recettes.length, 'recette')}.`);
@@ -769,6 +802,12 @@ function installerEcouteurs() {
       sauver();
       return;
     }
+    if (element.dataset?.reglage === 'palette') {
+      etat.donnees.reglages.palette = element.value;
+      appliquerPalette(element.value);
+      sauver();
+      return;
+    }
     switch (element.dataset?.champ) {
       case 'recette':
         // Autre recette : la dose saisie pour la précédente ne vaut plus.
@@ -888,7 +927,7 @@ async function demarrer() {
     console.error(erreur);
     etat.lectureImpossible = true;
   }
-  appliquerTheme(etat.donnees.reglages.theme);
+  appliquerApparence(etat.donnees.reglages);
   afficher();
   if (etat.lectureImpossible) {
     toast('Les données enregistrées n’ont pas pu être lues. Rien ne sera écrasé : restaurer une sauvegarde pour repartir.', { duree: 0 });

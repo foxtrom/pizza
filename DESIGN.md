@@ -20,6 +20,22 @@ Elle s'utilise en cuisine, les mains pleines de farine :
 - chiffres lisibles de loin ;
 - aucune action importante cachée.
 
+## Version 0.4.0 : « Famille Ensen »
+
+Depuis la 0.4.0, l'appli reprend le langage de Brasserie Ensen (son design « Étiquette »), aux couleurs de la pizzeria. Tout est dans `css/etiquette.css`, chargée après `css/app.css` : mêmes classes, mêmes jetons, seule l'apparence change.
+
+- **En-tête de l'écran Fournée** (`enteteMarque`, `js/ecrans.js`) : le paysage du Naouri au lever du soleil (`PAYSAGE`, `js/ui.js`, le même que sur la Brasserie), la frise de petits sommets, puis « PIZZERIA ENSEN » lettré en Josefin fine et espacée, et la devise « la pâte du jour ». Le soleil est une tomate ; la colline a la couleur du fond et s'y fond.
+- **Frise de petits sommets** : basilic et tomate en alternance, toujours un nombre entier de sommets. Elle borde aussi le bas des grands titres (Recettes, Carnet, Réglages) et des barres de titre, où elle remplace le filet.
+- **En-tête clair**, et non brun comme sur la Brasserie : l'appli installée garde une barre d'état « par défaut » (heure en noir sur fond clair), et iOS ne relit ce réglage qu'à l'installation.
+- **Bandeau du style** en haut de chaque carte (recettes, carnet) : le style de pizza écrit en Courgette, sur sa couleur (`couleurStyle`) : napolitaine en tomate `#e8775c`, romaine et pinsa en basilic `#9cb85c`, teglia, pala et focaccia en croûte `#e2b45a`, New York et américaines en ambre `#d4843f`, sinon croûte dorée `#e9a24c`. Encre brune `#2b2420` dessus, 5,2:1 au moins.
+- **Polices de l'étiquette** (`fonts/`, licence OFL, disponibles hors ligne) : Josefin Sans pour les titres, les noms, les libellés et les chiffres (pâtons, doses, compteur, champs géants) ; Courgette pour les bandeaux. Le texte courant garde la police de l'iPhone.
+- **Plus de petites capitales** : titres de section, libellés des champs géants, en-têtes de la grille et titres de formulaire passent en Josefin, en minuscules.
+- **Formes franches** : cartes et blocs à 14 px d'arrondi, champs et groupes à 12 px ; un filet fin (`--e-bordure`, `#e3d9cb` en clair) remplace l'ombre douce. Les éléments flottants (onglets, « + », messages) gardent leur ombre.
+
+**Couleurs au choix** (Réglages › Apparence › Couleurs) : cinq palettes, chacune en clair et en sombre, dans `css/palettes.css` (liste dans `js/palettes.js`) : Farine (crème et tomate, par défaut), Basilic, Majolique (bleu cobalt et citron), Aubergine, Braise (graphite et braise). Chaque aperçu montre l'appli en miniature. « tomate » reste le nom du jeton d'action, quel que soit son ton. Les bandeaux des styles, les alertes, les erreurs et les dessins gardent leurs couleurs. Contrastes vérifiés par `dev/tests/palettes.test.mjs`.
+
+Les sections suivantes décrivent la base, toujours en place sous ces changements.
+
 ## Règles
 
 - **Contrastes AA** : 4,5:1 au moins pour tout texte, en clair comme en sombre, sur chaque fond où il est posé.

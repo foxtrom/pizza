@@ -25,6 +25,7 @@ export function instantane(recette, f) {
     recette: {
       id: recette.id,
       nom: recette.nom,
+      style: recette.style, // bandeau de la carte du carnet (depuis la 0.4.0)
       farine: recette.farine,
       typeLevure: recette.typeLevure,
       hydratation: recette.hydratation,

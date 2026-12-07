@@ -6,11 +6,13 @@ import { JSON_48H, TEXTE_PIZZA_APP } from './exemples.js';
 import { lireRecettes } from './import.js';
 import { nouvelId } from './outils.js';
 import { normaliserRecette, verifierRecette } from './recettes.js';
+import { PALETTE_DEFAUT, paletteValide } from './palettes.js';
 
 /** Version du format des données. À augmenter (avec une migration) si la structure change. */
 export const VERSION_DONNEES = 1;
 export const APPLICATION = 'pizzeria-ensen';
-export const REGLAGES_DEFAUT = { theme: 'auto' }; // 'auto' | 'clair' | 'sombre'
+// theme : 'auto' | 'clair' | 'sombre' ; palette : couleurs de l'appli (js/palettes.js, css/palettes.css)
+export const REGLAGES_DEFAUT = { theme: 'auto', palette: PALETTE_DEFAUT };
 
 export function donneesVides() {
   return {
@@ -76,6 +78,8 @@ export function normaliserDonnees(source) {
 
   donnees.reglages = { ...REGLAGES_DEFAUT, ...(source.reglages ?? {}) };
   if (!['auto', 'clair', 'sombre'].includes(donnees.reglages.theme)) donnees.reglages.theme = 'auto';
+  // Couleurs : palette inconnue (supprimée, ou fichier modifié à la main) → celle par défaut.
+  if (!paletteValide(donnees.reglages.palette)) donnees.reglages.palette = PALETTE_DEFAUT;
   const derniere = source.meta?.derniereSauvegarde;
   donnees.meta = { derniereSauvegarde: typeof derniere === 'string' ? derniere : null };
   return donnees;
