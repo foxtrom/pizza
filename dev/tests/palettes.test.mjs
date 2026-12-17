@@ -10,7 +10,7 @@ import { couleurStyle } from '../../js/ecrans.js';
 const lire = (chemin) => readFileSync(new URL(`../../${chemin}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const PALETTES_CSS = lire('css/palettes.css');
 const SYSTEME_CSS = lire('css/systeme.css');
-const ETIQUETTE_CSS = lire('css/etiquette.css');
+const SAC_CSS = lire('css/sac.css');
 
 /** Jetons --e-… du bloc qui commence par ce sélecteur. */
 function jetons(css, selecteur) {
@@ -48,6 +48,7 @@ const PAIRES = [
   ['sur-tomate', ['tomate', 'tomate-presse'], 4.5], // texte des boutons principaux
   ['tomate-texte', ['tomate-doux', 'farine'], 4.5],
   ['segment-texte', ['segment-actif'], 4.5],
+  ['cadre', ['fond', 'surface'], 3], // cadre d'encre des cartes et des champs
   ['@alerte', ['fond', 'surface'], 4.5],
   ['@erreur', ['fond', 'surface'], 4.5],
 ];
@@ -97,12 +98,12 @@ test('palettes : textes, liens et boutons lisibles en clair et en sombre', () =>
   assert.deepEqual(echecs, []);
 });
 
-test('palette « Farine » : mêmes couleurs que la base (css/systeme.css et css/etiquette.css)', () => {
-  const baseClair = { ...jetons(SYSTEME_CSS, ':root {'), ...jetons(ETIQUETTE_CSS, ':root {') };
+test('palette « Farine » : mêmes couleurs que la base (css/systeme.css et css/sac.css)', () => {
+  const baseClair = { ...jetons(SYSTEME_CSS, ':root {'), ...jetons(SAC_CSS, ':root {') };
   const baseSombre = {
     ...baseClair,
     ...jetons(SYSTEME_CSS, ':root[data-theme="sombre"] {'),
-    ...jetons(ETIQUETTE_CSS, ':root[data-theme="sombre"] {'),
+    ...jetons(SAC_CSS, ':root[data-theme="sombre"] {'),
   };
   for (const [nom, valeur] of Object.entries(clair(PALETTE_DEFAUT))) assert.equal(valeur, baseClair[nom], `clair --e-${nom}`);
   for (const [nom, valeur] of Object.entries(sombreManuel(PALETTE_DEFAUT))) assert.equal(valeur, baseSombre[nom], `sombre --e-${nom}`);
@@ -126,7 +127,8 @@ test('bandeau des cartes : couleur du style de pizza, encre lisible dessus', () 
   assert.equal(couleurStyle('Teglia'), '#e2b45a');
   assert.equal(couleurStyle('New York'), '#d4843f');
   assert.equal(couleurStyle(''), '#e9a24c'); // style inconnu ou absent : croûte dorée
+  const { encre } = jetons(SAC_CSS, ':root {'); // encre des bandeaux (css/sac.css)
   for (const style of ['Napolitaine', 'Romaine', 'Teglia', 'New York', '']) {
-    assert.ok(contraste('#2b2420', couleurStyle(style)) >= 4.5, style);
+    assert.ok(contraste(encre, couleurStyle(style)) >= 4.5, style);
   }
 });

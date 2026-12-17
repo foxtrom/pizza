@@ -21,7 +21,7 @@ import {
 } from './outils.js';
 import { recetteDuMemeNom, TYPES_LEVURE } from './recettes.js';
 import { aideAlerte, badge, ligneAction, message, noteCompacte, noteEditable, points, SYMBOLES, vide } from './composants.js';
-import { ICONES, ILLUSTRATIONS, PAYSAGE } from './ui.js';
+import { CRETE, ICONES, ILLUSTRATIONS } from './ui.js';
 import { PALETTES } from './palettes.js';
 
 const coche = (vrai) => (vrai ? brut('checked') : '');
@@ -43,16 +43,15 @@ export const enteteGrand = (titre, sousTitre = '', actions = null) => html`<div 
 </div>`;
 
 /**
- * En-tête de l'écran Fournée, comme le haut de l'étiquette de Brasserie Ensen : le paysage du
- * Naouri au lever du soleil, la frise de petits sommets (basilic et tomate), puis le nom lettré.
- * Le titre de l'écran reste pour VoiceOver ; le lettrage, décoratif, lui est caché.
+ * En-tête de l'écran Fournée, design « Sac de farine » (0.5.0) : le haut d'un sac de farine
+ * imprimé. « PIZZERIA » en rouge, « ENSEN » en très grandes capitales noires étroites, puis la
+ * bande rouge du sac, avec la devise et la crête du Naouri tracée d'un trait (comme sur Brasserie
+ * Ensen). Le titre de l'écran reste pour VoiceOver ; le lettrage, décoratif, lui est caché.
  */
 export const enteteMarque = (titre, devise) => html`<div class="e-marque">
-  <div class="e-marque-paysage">${PAYSAGE}</div>
-  <div class="e-sommets" aria-hidden="true"></div>
   <h1 class="e-cache">${titre}</h1>
   <p class="e-lettrage" aria-hidden="true"><span class="e-lettrage-petit">PIZZERIA</span><span class="e-lettrage-grand">ENSEN</span></p>
-  <p class="e-marque-devise">${devise}</p>
+  <p class="e-bande"><span class="e-marque-devise">${devise}</span>${CRETE}</p>
 </div>`;
 
 export const enteteTitre = (titre, retour = null, droite = null) => html`<div class="barre-titre">
@@ -91,7 +90,7 @@ function chiffresRecette(r) {
 }
 
 /**
- * Couleur du bandeau d'une carte, d'après le style de pizza (encre brune dessus : 5,2:1 au moins) :
+ * Couleur du bandeau d'une carte, d'après le style de pizza (encre noire dessus : 6,2:1 au moins) :
  * napolitaine en tomate, romaine et pinsa en basilic, teglia, pala et focaccia en croûte dorée.
  */
 const COULEURS_STYLES = [
@@ -810,8 +809,7 @@ export function ecranReglages(etat) {
           (p) => html`<label class="e-palette">
             <input type="radio" name="palette" value="${p.id}" data-reglage="palette" ${coche(reglages.palette === p.id)}>
             <span class="e-palette-apercu" data-palette="${p.id}" aria-hidden="true">
-              <span class="e-palette-ciel">${PAYSAGE}</span>
-              <span class="e-palette-frise"><span class="e-sommets"></span></span>
+              <span class="e-palette-sac"><span class="e-palette-nom-sac"></span><span class="e-palette-bande"></span></span>
               <span class="e-palette-page"><span class="e-palette-carte"></span><span class="e-palette-bouton"></span></span>
             </span>
             <span class="e-palette-nom">${p.nom}</span>
@@ -819,7 +817,7 @@ export function ecranReglages(etat) {
           </label>`,
         )}
       </div>
-      <p class="e-aide">Les bandeaux des styles de pizza gardent leurs couleurs.</p>
+      <p class="e-aide">La couleur de chaque style de pizza ne change pas.</p>
     </section>
     <section class="e-bloc">
       <h3 class="e-titre-section">Sauvegarde</h3>

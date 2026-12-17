@@ -6,35 +6,113 @@ Depuis la version 0.3.0, l'appli suit la même démarche que Brasserie Ensen, au
 - des jetons sémantiques (`--e-…`) et des composants (`.e-…`) dans `css/systeme.css` et `js/composants.js` ;
 - la mise en page et les composants propres à l'appli dans `css/app.css` (cartes en deux parties, compteur, doses, grille).
 
-L'appli doit ressembler à une appli iOS récente et chaleureuse :
-- un fond crème plutôt que blanc ;
-- de grands titres ;
-- des cartes très arrondies en deux parties ;
-- des commandes flottantes ;
-- beaucoup d'espace, des ombres à peine visibles et des animations discrètes.
+Icônes et illustrations sont dessinées pour l'appli, en SVG.
 
-Inspirée d'applis iOS récentes, sans en reprendre les icônes ni les illustrations : tout est dessiné pour l'appli en SVG.
-
-Elle s'utilise en cuisine, les mains pleines de farine :
+L'appli s'utilise en cuisine, les mains pleines de farine :
 - grandes cibles tactiles ;
 - chiffres lisibles de loin ;
 - aucune action importante cachée.
 
-## Version 0.4.0 : « Famille Ensen »
+## Version 0.5.0 : « Sac de farine »
 
-Depuis la 0.4.0, l'appli reprend le langage de Brasserie Ensen (son design « Étiquette »), aux couleurs de la pizzeria. Tout est dans `css/etiquette.css`, chargée après `css/app.css` : mêmes classes, mêmes jetons, seule l'apparence change.
+### Point de départ
 
-- **En-tête de l'écran Fournée** (`enteteMarque`, `js/ecrans.js`) : le paysage du Naouri au lever du soleil (`PAYSAGE`, `js/ui.js`, le même que sur la Brasserie), la frise de petits sommets, puis « PIZZERIA ENSEN » lettré en Josefin fine et espacée, et la devise « la pâte du jour ». Le soleil est une tomate ; la colline a la couleur du fond et s'y fond.
-- **Frise de petits sommets** : basilic et tomate en alternance, toujours un nombre entier de sommets. Elle borde aussi le bas des grands titres (Recettes, Carnet, Réglages) et des barres de titre, où elle remplace le filet.
-- **En-tête clair**, et non brun comme sur la Brasserie : l'appli installée garde une barre d'état « par défaut » (heure en noir sur fond clair), et iOS ne relit ce réglage qu'à l'installation.
-- **Bandeau du style** en haut de chaque carte (recettes, carnet) : le style de pizza écrit en Courgette, sur sa couleur (`couleurStyle`) : napolitaine en tomate `#e8775c`, romaine et pinsa en basilic `#9cb85c`, teglia, pala et focaccia en croûte `#e2b45a`, New York et américaines en ambre `#d4843f`, sinon croûte dorée `#e9a24c`. Encre brune `#2b2420` dessus, 5,2:1 au moins.
-- **Polices de l'étiquette** (`fonts/`, licence OFL, disponibles hors ligne) : Josefin Sans pour les titres, les noms, les libellés et les chiffres (pâtons, doses, compteur, champs géants) ; Courgette pour les bandeaux. Le texte courant garde la police de l'iPhone.
-- **Plus de petites capitales** : titres de section, libellés des champs géants, en-têtes de la grille et titres de formulaire passent en Josefin, en minuscules.
-- **Formes franches** : cartes et blocs à 14 px d'arrondi, champs et groupes à 12 px ; un filet fin (`--e-bordure`, `#e3d9cb` en clair) remplace l'ombre douce. Les éléments flottants (onglets, « + », messages) gardent leur ombre.
+- **Ce que c'est** : un outil de cuisine sur iPhone pour un pizzaïolo amateur, qui prépare une fournée, lit ses doses et note le résultat. L'action principale : lire les doses du jour, de loin, les mains dans la farine.
+- **Ce qui gênait en 0.4.0** : « ça fait appli générique », les couleurs, l'envie de nouveauté.
+- **Mots retenus** : franc, artisanal, imprimé, lisible de loin, chaleureux sans être rustique.
+- **Essence** : un sac de farine italien.
+- **Lien avec Brasserie Ensen**, voulu discret : la même police de texte (Archivo) et la crête du Naouri, tracée d'un trait. Le reste est propre à la pizzeria.
 
-**Couleurs au choix** (Réglages › Apparence › Couleurs) : cinq palettes, chacune en clair et en sombre, dans `css/palettes.css` (liste dans `js/palettes.js`) : Farine (crème et tomate, par défaut), Basilic, Majolique (bleu cobalt et citron), Aubergine, Braise (graphite et braise). Chaque aperçu montre l'appli en miniature. « tomate » reste le nom du jeton d'action, quel que soit son ton. Les bandeaux des styles, les alertes, les erreurs et les dessins gardent leurs couleurs. Contrastes vérifiés par `dev/tests/palettes.test.mjs`.
+### Direction
 
-Les sections suivantes décrivent la base, toujours en place sous ces changements.
+L'appli prend l'allure d'un sac de farine imprimé :
+- papier blanc naturel, encre noire, un seul rouge d'imprimerie ;
+- grandes capitales noires très étroites ;
+- cadres d'encre plutôt qu'ombres, coins francs ;
+- les doses dans un tableau à gros filets, comme l'étiquette d'un sac.
+
+Tout est dans `css/sac.css`, chargée après `css/app.css` : mêmes classes, mêmes jetons, seule l'apparence change. Le design 0.4.0 « Famille Ensen » reste sur GitHub (étiquette `v0.4.0`).
+
+### Signature : le tableau des doses
+
+La carte des doses (écran Fournée et récap) est le seul élément vraiment appuyé :
+- cadre d'encre de 3 px ;
+- en-tête en réserve (encre pleine, texte couleur papier) ;
+- noms des ingrédients en capitales étroites ;
+- doses en très gros chiffres étroits (jusqu'à 2,75 rem) ;
+- un filet d'encre entre deux lignes.
+
+Tout le reste reste calme autour.
+
+### Éléments
+
+- **En-tête de l'écran Fournée** (`enteteMarque`, `js/ecrans.js`) :
+  - la couture du sac (pointillés) ;
+  - « PIZZERIA » petit, rouge et espacé ;
+  - « ENSEN » en très grandes capitales noires (Archivo 900, chasse 62 %) ;
+  - la bande rouge d'un bord à l'autre, avec la devise « la pâte du jour » et la crête du Naouri (`CRETE`, `js/ui.js`), tracée d'un trait de 2 px.
+- **En-tête clair**, comme avant : l'appli installée garde une barre d'état « par défaut », et iOS ne relit ce réglage qu'à l'installation.
+- **Grands titres** (Recettes, Carnet, Réglages) : capitales noires étroites, avec un filet d'encre de 4 px dessous. Les barres de titre des fiches ont un filet d'encre de 2 px.
+- **Cartes** : fond blanc, cadre d'encre de 2 px, aucune ombre.
+  - Bandeau du style en haut, en capitales étroites, sur la couleur du style (`couleurStyle`, inchangée) et à l'encre noire `#161513` : 6,2:1 au moins.
+  - Nom en capitales étroites et grasses.
+  - Chiffres clés séparés par un petit filet vertical au lieu du point médian.
+  - Carte choisie : cadre rouge de 3 px et coche carrée.
+- **Barre d'onglets** : pleine largeur, opaque, sous un filet d'encre de 3 px. Libellés en capitales étroites. L'onglet actif porte un pavé rouge sur le filet, et son libellé passe en rouge. Le « + » est un carré rouge plein, à droite, dans la barre. Plus de voile en dégradé au-dessus.
+- **Boutons** : coins francs, sans ombre ; libellé en 800, chasse 87,5 %, en minuscules. Le secondaire a un contour de 2 px.
+- **Pastilles** : tampons carrés, contour à la couleur du texte, capitales étroites. Celle de la fournée est un pavé rouge plein.
+- **Titres de section, légendes, libellés des champs géants** : capitales étroites en encre noire, comme les mentions d'un sac.
+- **Compteur et champs géants** : cadre d'encre, chiffres en 900 étroit ; le focus passe le cadre en rouge, l'erreur en rouge d'erreur.
+- **Fenêtre du bas** : filet d'encre de 3 px en haut, coins de 4 px, poignée en encre.
+
+### Jetons propres au design
+
+| Jeton | Clair | Sombre | Rôle |
+|---|---|---|---|
+| `--e-cadre` | `#161513` | `#7e7a72` | cadres d'encre, filets des titres et du tableau des doses (3:1 au moins) |
+| `--e-encre` | `#161513` | `#161513` | texte des bandeaux de style |
+| `--e-r-carte` | 4 px | | cartes, blocs, boutons ronds, fenêtre |
+| `--e-r-champ` | 3 px | | champs, messages, groupes |
+| `--e-r-pilule` | 3 px | | boutons, sélecteurs, constats (plus d'arrondi complet) |
+| `--e-r-petit` | 2 px | | coche, versements d'eau, aperçus des palettes |
+| `--e-ombre` | cadre d'encre de 1,5 px | | blocs et formulaires ; aucune ombre floue nulle part |
+
+Chaque palette définit son propre `--e-cadre` (`css/palettes.css`) : l'encre en clair, le gris `texte-3` en sombre.
+
+### Police
+
+Archivo (`fonts/Archivo-Pizzeria.woff`, licence OFL, disponible hors ligne), la police de texte de Brasserie Ensen. Fichier variable réduit au latin : graisse 400 à 900, chasse 62 à 100 %.
+- Texte courant : 400, chasse normale.
+- Titres, noms, doses, compteur : 800 à 900, chasse 62 à 75 %, capitales.
+- Chiffres alignés partout ; à chasse fixe dans les chiffres clés et les doses.
+
+### Couleurs au choix
+
+Réglages › Apparence › Couleurs : les cinq palettes restent, chacune en clair et en sombre, dans `css/palettes.css` (liste dans `js/palettes.js`).
+- **Farine** (par défaut) : papier blanc, encre rouge.
+- **Basilic**, **Majolique** (bleu cobalt et citron), **Aubergine**, **Braise** (graphite et braise).
+
+Chaque aperçu montre le haut du sac en miniature : le nom, la bande, une carte cadrée et un bouton. « tomate » reste le nom du jeton d'action, quel que soit son ton. Les bandeaux des styles, les alertes, les erreurs et les dessins gardent leurs couleurs. Contrastes vérifiés par `dev/tests/palettes.test.mjs`, cadre compris.
+
+### Contrôle anti-« appli générique »
+
+- **Structure nue** : l'écran Fournée n'est plus une pile de cartes arrondies à ombre douce sous une pilule flottante. On y lit un en-tête imprimé, des cartes cadrées et un tableau de doses à gros filets, posés sur une barre pleine largeur.
+- **Pièges évités** :
+  - pas de fond crème par réflexe : papier presque blanc `#f5f5f2` ;
+  - pas de verre dépoli ;
+  - pas d'ombre douce combinée à un filet ;
+  - pas de dégradé décoratif ;
+  - pas d'arrondi supérieur à 4 px ;
+  - pas d'animation ajoutée.
+- **Point surveillé** : les capitales espacées. Elles sont réservées aux mentions « imprimées » (titres de section, libellés, bandeaux, onglets). Les phrases et le titre des écrans vides restent en minuscules.
+- **Accessibilité** :
+  - contrastes AA vérifiés par les tests ;
+  - focus visible (contour rouge ou encre) ;
+  - onglet actif signalé par un pavé et la couleur, pas par la couleur seule ;
+  - cibles de 44 px au moins (onglets de 60 px, « + » de 76 × 60 px) ;
+  - tailles en rem (Dynamic Type).
+
+Les sections suivantes décrivent la base, toujours en place sous ces changements. Elles ont été écrites pour la 0.3.0 : les couleurs de la palette Farine y sont à jour, mais les formes (arrondis, ombres, pilules), la police et la barre d'onglets flottante y sont celles d'avant. Pour l'apparence, la section ci-dessus fait foi.
 
 ## Règles
 
@@ -52,17 +130,17 @@ Toutes les couleurs sont des jetons de `css/systeme.css`. Le thème sombre redé
 
 | Jeton | Clair | Sombre | Rôle |
 |---|---|---|---|
-| `--e-fond` | `#f4efe8` crème chaud | `#141210` | fond des écrans |
-| `--e-surface` | `#ffffff` | `#1f1c19` | pied des cartes, blocs, fenêtres, boutons ronds |
-| `--e-surface-2` | `#ebe4da` | `#3a3430` | champs, pistes des sélecteurs, versements d'eau |
-| `--e-bordure` | `#e8e1d7` | `#38322d` | séparateurs très légers (décor) |
-| `--e-texte` | `#1d1a17` | `#f3eee7` | texte principal, chiffres |
-| `--e-texte-2` | `#6d6359` | `#b3aa9e` | sous-titres, unités, aides |
-| `--e-texte-3` | `#a69b8e` | `#847a6f` | décor seulement : points de séparation |
-| `--e-tomate` | `#b8341b` | `#ff7a5c` | action principale, onglet actif, sélection, liens |
-| `--e-tomate-doux` / `--e-tomate-texte` | `#fbe4dc` / `#9e2c16` | `#3d221b` / `#ff9a80` | constat choisi |
-| `--e-farine` | `#f7ecd8` | `#2b251d` | en-tête des cartes recettes, du carnet et des doses |
-| `--e-farine-fonce` | `#ecdcbf` | `#3a3126` | disque des illustrations |
+| `--e-fond` | `#f5f5f2` papier | `#121110` | fond des écrans |
+| `--e-surface` | `#ffffff` | `#1c1b19` | cartes, blocs, fenêtres, boutons ronds |
+| `--e-surface-2` | `#eaeae5` | `#34322e` | champs, pistes des sélecteurs, versements d'eau |
+| `--e-bordure` | `#d5d4ce` | `#3a3834` | séparateurs très légers (décor) |
+| `--e-texte` | `#161513` | `#f2f0ec` | texte principal, chiffres |
+| `--e-texte-2` | `#57544e` | `#b2ada4` | sous-titres, unités, aides |
+| `--e-texte-3` | `#9b978f` | `#7e7a72` | décor seulement : filets de séparation |
+| `--e-tomate` | `#c4291c` | `#ff6b55` | action principale, onglet actif, sélection, liens |
+| `--e-tomate-doux` / `--e-tomate-texte` | `#fbe1dc` / `#a3200f` | `#3d1d17` / `#ff9180` | constat choisi |
+| `--e-farine` | `#ffffff` | `#1c1b19` | ton farine des palettes (aperçus) |
+| `--e-farine-fonce` | `#ecebe6` | `#2c2a26` | disque des illustrations |
 | `--e-basilic-doux` / `--e-basilic-texte` | `#e2efda` / `#2f6a2b` | `#1f2e1d` / `#8fcf86` | succès, « identique à Pizza App », dernier résultat |
 | `--e-alerte-fond` / `--e-alerte-texte` | `#fbe9cc` / `#9c5600` | `#3b2a12` / `#f3b25c` | à compléter, hors grille, non enregistré |
 | `--e-erreur` / `--e-erreur-fond` | `#b3261e` / `#f9e0dc` | `#ff8e85` / `#3e1e17` | erreurs de saisie, suppression |
@@ -73,8 +151,9 @@ Toutes les couleurs sont des jetons de `css/systeme.css`. Le thème sombre redé
 
 | Couleur | Clair | Sombre |
 |---|---|---|
-| Texte secondaire | 4,7:1 (surface 2) à 5,9:1 (carte) | 5,3:1 à 8,2:1 |
-| Rouge tomate | 4,7:1 (surface 2) à 5,9:1 (carte) ; blanc dessus 5,9:1 | 4,8:1 à 7,3:1 |
+| Texte secondaire | 6,3:1 (surface 2) à 7,5:1 (carte) | 5,7:1 à 8,5:1 |
+| Rouge tomate | 4,7:1 (surface 2) à 5,7:1 (carte) ; blanc dessus 5,7:1 | 4,6:1 à 6,7:1 ; encre dessus 6,8:1 |
+| Cadre d'encre | 16,7:1 (fond) | 4,0:1 (carte) à 4,4:1 (fond) |
 | Basilic sur basilic doux | 5,5:1 | 7,8:1 |
 | Alerte sur son fond | 4,7:1 | 7,4:1 |
 | Erreur | 5,2:1 à 6,5:1 | 6,7:1 à 7,6:1 |
@@ -83,7 +162,7 @@ Avant la version 0.3.0, le texte secondaire (`#877d72`) descendait à 3,2:1, et 
 
 ## Typographie
 
-Police système de l'iPhone (SF Pro), sans police à télécharger. Les chiffres clés utilisent la variante arrondie (SF Pro Rounded), à chasse fixe.
+Depuis la 0.5.0 : Archivo partout (voir « Police » plus haut). Le tableau ci-dessous donne les tailles de base ; les titres, noms et chiffres y sont repris en capitales étroites par `css/sac.css`.
 
 Tailles pour un texte de base de 17 px. Elles suivent la taille du texte de l'iPhone.
 
@@ -238,6 +317,6 @@ Les couleurs du pâton et du disque passent par des jetons : les dessins s'adapt
 
 ## Barre d'état de l'iPhone
 
-L'appli installée utilise `apple-mobile-web-app-status-bar-style: default` : texte de la barre d'état en noir sur fond clair, en blanc en thème sombre. La couleur `theme-color` suit le thème : crème en clair, presque noir en sombre.
+L'appli installée utilise `apple-mobile-web-app-status-bar-style: default` : texte de la barre d'état en noir sur fond clair, en blanc en thème sombre. La couleur `theme-color` suit le thème : papier `#f5f5f2` en clair, presque noir `#121110` en sombre (palette Farine ; chaque palette a la sienne, `js/palettes.js`).
 
 Derrière l'heure et la batterie, la bande est opaque (couleur du fond) et nette, sans fondu : le contenu qui défile ne transparaît jamais derrière la barre d'état.

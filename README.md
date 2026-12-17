@@ -15,6 +15,8 @@ Appli web statique (HTML, CSS, JavaScript, sans dépendance), installable sur l'
 
 **Design « Famille Ensen » (version 0.4.0)** : l'appli reprend le langage de Brasserie Ensen. En tête de l'écran Fournée, le paysage du Naouri, la frise de petits sommets (basilic et tomate) et « PIZZERIA ENSEN » lettré comme sur l'étiquette ; un bandeau à la couleur du style de pizza sur chaque carte ; titres et chiffres en Josefin, styles en Courgette. Cinq palettes de couleurs au choix dans Réglages › Apparence. Retour possible à la version 0.3.1, gardée sur GitHub (étiquette `v0.3.1`).
 
+**Design « Sac de farine » (version 0.5.0)** : l'appli prend l'allure d'un sac de farine imprimé. Papier blanc, encre noire et un rouge d'imprimerie ; « PIZZERIA ENSEN » en grandes capitales étroites au-dessus d'une bande rouge (la devise et la crête du Naouri) ; cartes cadrées d'encre, coins francs, sans ombre ; doses dans un tableau à gros filets et très gros chiffres ; barre d'onglets pleine largeur avec le « + » en carré rouge. Police Archivo, celle du texte de Brasserie Ensen. Les cinq palettes restent au choix. Retour possible à la version 0.4.0, gardée sur GitHub (étiquette `v0.4.0`).
+
 **Carnet des fournées** : depuis le récap, « Ajouter au carnet » enregistre une copie figée de la fournée. Après la cuisson, on y note le résultat : une note sur 5, des constats rapides (facile à étaler, collante…) et un commentaire. Le résultat n'est gardé qu'après avoir touché « Enregistrer », en haut à droite. L'écran Fournée rappelle le dernier résultat de la recette choisie, pour ajuster la fournée suivante.
 
 ## Essayer sur l'ordinateur
@@ -81,9 +83,9 @@ index.html, manifest.webmanifest   page de l'appli, installation sur l'écran d'
 sw.js                              copie hors ligne (caches « pizzeria-… »)
 css/systeme.css                    système de design : jetons clair/sombre (--e-…), composants (.e-…)
 css/app.css                        mise en page, barres, cartes, compteur, doses, grille
-css/etiquette.css                  design « Famille Ensen » (0.4.0) : paysage, frise, bandeaux, polices
+css/sac.css                        design « Sac de farine » (0.5.0) : en-tête, cadres d'encre, doses, onglets, police
 css/palettes.css, js/palettes.js   couleurs au choix (Réglages › Apparence › Couleurs)
-fonts/                             Josefin Sans et Courgette (licence OFL), comme Brasserie Ensen
+fonts/                             Archivo (licence OFL), comme le texte de Brasserie Ensen
 js/app.js                          démarrage, navigation, actions
 js/ecrans.js                       écrans
 js/composants.js, js/ui.js         symboles, badges, note, messages ; icônes des barres, illustrations, feuilles

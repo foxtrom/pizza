@@ -7,7 +7,7 @@
 // Les caches s'appellent « pizzeria-… » : Brasserie Ensen, publiée sur le même
 // domaine github.io, supprime tous les caches « ensen-… » qui ne sont pas les siens.
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const PREFIXE = 'pizzeria-';
 const CACHE = `${PREFIXE}${VERSION}`;
 // Sur l'ordinateur (serveur local), les fichiers frais passent avant la copie : chaque modification
@@ -19,7 +19,7 @@ const FICHIERS = [
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
-  './css/etiquette.css',
+  './css/sac.css',
   './css/palettes.css',
   './css/systeme.css',
   './js/app.js',
@@ -36,10 +36,7 @@ const FICHIERS = [
   './js/palettes.js',
   './js/recettes.js',
   './js/ui.js',
-  './fonts/Courgette-Regular.ttf',
-  './fonts/JosefinSans-Bold.ttf',
-  './fonts/JosefinSans-Light.ttf',
-  './fonts/JosefinSans-LightItalic.ttf',
+  './fonts/Archivo-Pizzeria.woff',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',

@@ -1,100 +1,90 @@
 /* Pizzeria Ensen — couleurs de l'appli au choix (Réglages › Apparence › Couleurs), depuis la 0.4.0.
 
-   Chaque palette redonne les jetons de couleur de css/systeme.css et css/etiquette.css, en clair
-   et en sombre ; tout le reste de l'appli suit. « tomate » est la couleur d'action, quel que soit
-   son ton. Contrastes vérifiés par dev/tests/palettes.test.mjs (textes 7:1 sur les fonds, textes
-   secondaires, liens et boutons 4,5:1 au moins). Les bandeaux des styles de pizza, les alertes,
-   les erreurs et les dessins (pâton, pizza) gardent leurs couleurs.
+   Design « Sac de farine » (0.5.0, voir DESIGN.md) : chaque palette est un sac imprimé, avec son
+   papier (fond, surface), son encre (texte, cadre des cartes et des tableaux) et sa couleur
+   d'impression (« tomate » : action, bande de l'en-tête, quel que soit son ton). Elle redonne les
+   jetons de couleur de css/systeme.css et css/sac.css, en clair et en sombre ; tout le reste de
+   l'appli suit. Contrastes vérifiés par dev/tests/palettes.test.mjs (textes 7:1 sur les fonds,
+   textes secondaires, liens et boutons 4,5:1 au moins, cadres 3:1). Les couleurs des styles de
+   pizza, les alertes, les erreurs et les dessins (pâton, pizza) gardent les leurs.
 
    Le sélecteur [data-palette] vaut pour <html> (palette choisie, posée par js/app.js et, avant
    l'affichage, par index.html) et pour les aperçus des Réglages, qui montrent chacun sa palette.
    « Farine » est la palette de base : <html> ne porte pas d'attribut, son bloc ici ne sert qu'à
-   son aperçu (mêmes valeurs que css/systeme.css et css/etiquette.css, vérifié par les tests).
+   son aperçu (mêmes valeurs que css/systeme.css et css/sac.css, vérifié par les tests).
    Le sombre est écrit deux fois (choix manuel, puis réglage de l'iPhone), comme dans css/systeme.css. */
 
-/* ---------- Farine : crème et tomate (celle par défaut) ---------- */
+/* ---------- Farine : papier blanc, encre noire et rouge d’imprimerie (celle par défaut) ---------- */
 
 [data-palette="farine"] {
-  --e-fond: #f4efe8;
-  --e-fond-translucide: rgb(244 239 232 / 0.88);
+  --e-fond: #f5f5f2;
+  --e-fond-translucide: rgb(245 245 242 / 0.92);
   --e-surface: #ffffff;
-  --e-surface-translucide: rgb(255 255 255 / 0.84);
-  --e-surface-2: #ebe4da;
-  --e-bordure: #e3d9cb;
-  --e-texte: #1d1a17;
-  --e-texte-2: #6d6359;
-  --e-texte-3: #a69b8e;
-  --e-tomate: #b8341b;
-  --e-tomate-presse: #9e2c16;
+  --e-surface-translucide: rgb(255 255 255 / 0.9);
+  --e-surface-2: #eaeae5;
+  --e-bordure: #d5d4ce;
+  --e-texte: #161513;
+  --e-texte-2: #57544e;
+  --e-texte-3: #9b978f;
+  --e-tomate: #c4291c;
+  --e-tomate-presse: #a3200f;
   --e-sur-tomate: #ffffff;
-  --e-tomate-doux: #fbe4dc;
-  --e-tomate-texte: #9e2c16;
-  --e-farine: #f7ecd8;
-  --e-farine-fonce: #ecdcbf;
+  --e-tomate-doux: #fbe1dc;
+  --e-tomate-texte: #a3200f;
+  --e-farine: #ffffff;
+  --e-farine-fonce: #ecebe6;
   --e-segment-actif: #ffffff;
-  --e-segment-texte: #b8341b;
-  --e-ciel: #f0cfa6;
-  --e-lointain: #d9a47a;
-  --e-soleil-etiquette: #d4452b;
-  --e-frise-a: #5f8f3e;
-  --e-frise-b: #d4452b;
+  --e-segment-texte: #c4291c;
+  --e-cadre: #161513;
 }
 [data-theme="sombre"][data-palette="farine"],
 [data-theme="sombre"] [data-palette="farine"] {
-  --e-fond: #141210;
-  --e-fond-translucide: rgb(20 18 16 / 0.86);
-  --e-surface: #1f1c19;
-  --e-surface-translucide: rgb(38 34 30 / 0.84);
-  --e-surface-2: #3a3430;
-  --e-bordure: #38322d;
-  --e-texte: #f3eee7;
-  --e-texte-2: #b3aa9e;
-  --e-texte-3: #847a6f;
-  --e-tomate: #ff7a5c;
-  --e-tomate-presse: #ff9479;
-  --e-sur-tomate: #1f0d07;
-  --e-tomate-doux: #3d221b;
-  --e-tomate-texte: #ff9a80;
-  --e-farine: #2b251d;
-  --e-farine-fonce: #3a3126;
-  --e-segment-actif: #544b43;
-  --e-segment-texte: #ffb39f;
-  --e-ciel: #3a2a20;
-  --e-lointain: #5a4130;
-  --e-soleil-etiquette: #b5452e;
-  --e-frise-a: #6f9c4f;
-  --e-frise-b: #d0583c;
+  --e-fond: #121110;
+  --e-fond-translucide: rgb(18 17 16 / 0.9);
+  --e-surface: #1c1b19;
+  --e-surface-translucide: rgb(28 27 25 / 0.9);
+  --e-surface-2: #34322e;
+  --e-bordure: #3a3834;
+  --e-texte: #f2f0ec;
+  --e-texte-2: #b2ada4;
+  --e-texte-3: #7e7a72;
+  --e-tomate: #ff6b55;
+  --e-tomate-presse: #ff8a76;
+  --e-sur-tomate: #1f0a05;
+  --e-tomate-doux: #3d1d17;
+  --e-tomate-texte: #ff9180;
+  --e-farine: #1c1b19;
+  --e-farine-fonce: #2c2a26;
+  --e-segment-actif: #4a4741;
+  --e-segment-texte: #ffab9c;
+  --e-cadre: #7e7a72;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"])[data-palette="farine"],
   :root:not([data-theme="clair"]) [data-palette="farine"] {
-    --e-fond: #141210;
-    --e-fond-translucide: rgb(20 18 16 / 0.86);
-    --e-surface: #1f1c19;
-    --e-surface-translucide: rgb(38 34 30 / 0.84);
-    --e-surface-2: #3a3430;
-    --e-bordure: #38322d;
-    --e-texte: #f3eee7;
-    --e-texte-2: #b3aa9e;
-    --e-texte-3: #847a6f;
-    --e-tomate: #ff7a5c;
-    --e-tomate-presse: #ff9479;
-    --e-sur-tomate: #1f0d07;
-    --e-tomate-doux: #3d221b;
-    --e-tomate-texte: #ff9a80;
-    --e-farine: #2b251d;
-    --e-farine-fonce: #3a3126;
-    --e-segment-actif: #544b43;
-    --e-segment-texte: #ffb39f;
-    --e-ciel: #3a2a20;
-    --e-lointain: #5a4130;
-    --e-soleil-etiquette: #b5452e;
-    --e-frise-a: #6f9c4f;
-    --e-frise-b: #d0583c;
+    --e-fond: #121110;
+    --e-fond-translucide: rgb(18 17 16 / 0.9);
+    --e-surface: #1c1b19;
+    --e-surface-translucide: rgb(28 27 25 / 0.9);
+    --e-surface-2: #34322e;
+    --e-bordure: #3a3834;
+    --e-texte: #f2f0ec;
+    --e-texte-2: #b2ada4;
+    --e-texte-3: #7e7a72;
+    --e-tomate: #ff6b55;
+    --e-tomate-presse: #ff8a76;
+    --e-sur-tomate: #1f0a05;
+    --e-tomate-doux: #3d1d17;
+    --e-tomate-texte: #ff9180;
+    --e-farine: #1c1b19;
+    --e-farine-fonce: #2c2a26;
+    --e-segment-actif: #4a4741;
+    --e-segment-texte: #ffab9c;
+    --e-cadre: #7e7a72;
   }
 }
 
-/* ---------- Basilic : vert basilic, soleil tomate ---------- */
+/* ---------- Basilic : encre vert basilic ---------- */
 
 [data-palette="basilic"] {
   --e-fond: #eef2e9;
@@ -115,11 +105,7 @@
   --e-farine-fonce: #dde7cb;
   --e-segment-actif: #fcfdfa;
   --e-segment-texte: #3f6e23;
-  --e-ciel: #e4ecc9;
-  --e-lointain: #b5c98f;
-  --e-soleil-etiquette: #d4452b;
-  --e-frise-a: #3f6e23;
-  --e-frise-b: #d4452b;
+  --e-cadre: #1a2416;
 }
 [data-theme="sombre"][data-palette="basilic"],
 [data-theme="sombre"] [data-palette="basilic"] {
@@ -141,11 +127,7 @@
   --e-farine-fonce: #2b3822;
   --e-segment-actif: #3a4833;
   --e-segment-texte: #b2da84;
-  --e-ciel: #26321e;
-  --e-lointain: #3f5232;
-  --e-soleil-etiquette: #b5452e;
-  --e-frise-a: #6f9c4f;
-  --e-frise-b: #d0583c;
+  --e-cadre: #74826a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"])[data-palette="basilic"],
@@ -168,15 +150,11 @@
     --e-farine-fonce: #2b3822;
     --e-segment-actif: #3a4833;
     --e-segment-texte: #b2da84;
-    --e-ciel: #26321e;
-    --e-lointain: #3f5232;
-    --e-soleil-etiquette: #b5452e;
-    --e-frise-a: #6f9c4f;
-    --e-frise-b: #d0583c;
+    --e-cadre: #74826a;
   }
 }
 
-/* ---------- Majolique : bleu cobalt et citron, comme les carreaux de Naples ---------- */
+/* ---------- Majolique : bleu cobalt et citron ---------- */
 
 [data-palette="majolique"] {
   --e-fond: #eef2f7;
@@ -197,11 +175,7 @@
   --e-farine-fonce: #ece1b3;
   --e-segment-actif: #ffffff;
   --e-segment-texte: #1f4fa3;
-  --e-ciel: #dbe6f5;
-  --e-lointain: #a9bfdf;
-  --e-soleil-etiquette: #e8b923;
-  --e-frise-a: #1f4fa3;
-  --e-frise-b: #e8b923;
+  --e-cadre: #121c2e;
 }
 [data-theme="sombre"][data-palette="majolique"],
 [data-theme="sombre"] [data-palette="majolique"] {
@@ -223,11 +197,7 @@
   --e-farine-fonce: #34301f;
   --e-segment-actif: #36425c;
   --e-segment-texte: #a3c0f7;
-  --e-ciel: #1f2a40;
-  --e-lointain: #34476a;
-  --e-soleil-etiquette: #b8921c;
-  --e-frise-a: #5f86d0;
-  --e-frise-b: #c9a227;
+  --e-cadre: #707d96;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"])[data-palette="majolique"],
@@ -250,11 +220,7 @@
     --e-farine-fonce: #34301f;
     --e-segment-actif: #36425c;
     --e-segment-texte: #a3c0f7;
-    --e-ciel: #1f2a40;
-    --e-lointain: #34476a;
-    --e-soleil-etiquette: #b8921c;
-    --e-frise-a: #5f86d0;
-    --e-frise-b: #c9a227;
+    --e-cadre: #707d96;
   }
 }
 
@@ -279,11 +245,7 @@
   --e-farine-fonce: #e8dbe8;
   --e-segment-actif: #fefcff;
   --e-segment-texte: #6b3f8f;
-  --e-ciel: #efdfe8;
-  --e-lointain: #c8afd4;
-  --e-soleil-etiquette: #e8834a;
-  --e-frise-a: #6b3f8f;
-  --e-frise-b: #e8834a;
+  --e-cadre: #231a2c;
 }
 [data-theme="sombre"][data-palette="aubergine"],
 [data-theme="sombre"] [data-palette="aubergine"] {
@@ -305,11 +267,7 @@
   --e-farine-fonce: #33283a;
   --e-segment-actif: #45394f;
   --e-segment-texte: #d2aef0;
-  --e-ciel: #33283d;
-  --e-lointain: #514263;
-  --e-soleil-etiquette: #b3683c;
-  --e-frise-a: #8a63b0;
-  --e-frise-b: #c8743f;
+  --e-cadre: #84778f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"])[data-palette="aubergine"],
@@ -332,15 +290,11 @@
     --e-farine-fonce: #33283a;
     --e-segment-actif: #45394f;
     --e-segment-texte: #d2aef0;
-    --e-ciel: #33283d;
-    --e-lointain: #514263;
-    --e-soleil-etiquette: #b3683c;
-    --e-frise-a: #8a63b0;
-    --e-frise-b: #c8743f;
+    --e-cadre: #84778f;
   }
 }
 
-/* ---------- Braise : graphite et braise du four ---------- */
+/* ---------- Braise : graphite et braise ---------- */
 
 [data-palette="braise"] {
   --e-fond: #eeeff0;
@@ -361,11 +315,7 @@
   --e-farine-fonce: #e4ddd3;
   --e-segment-actif: #ffffff;
   --e-segment-texte: #b53d0e;
-  --e-ciel: #e5e7ea;
-  --e-lointain: #b8bdc4;
-  --e-soleil-etiquette: #e0642a;
-  --e-frise-a: #3a3f46;
-  --e-frise-b: #e0642a;
+  --e-cadre: #18191c;
 }
 [data-theme="sombre"][data-palette="braise"],
 [data-theme="sombre"] [data-palette="braise"] {
@@ -387,11 +337,7 @@
   --e-farine-fonce: #2d2c2b;
   --e-segment-actif: #3b3f45;
   --e-segment-texte: #ff9d68;
-  --e-ciel: #2a2e34;
-  --e-lointain: #444a52;
-  --e-soleil-etiquette: #c4572a;
-  --e-frise-a: #6b717a;
-  --e-frise-b: #d0603a;
+  --e-cadre: #747a83;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"])[data-palette="braise"],
@@ -414,18 +360,14 @@
     --e-farine-fonce: #2d2c2b;
     --e-segment-actif: #3b3f45;
     --e-segment-texte: #ff9d68;
-    --e-ciel: #2a2e34;
-    --e-lointain: #444a52;
-    --e-soleil-etiquette: #c4572a;
-    --e-frise-a: #6b717a;
-    --e-frise-b: #d0603a;
+    --e-cadre: #747a83;
   }
 }
 
 /* ---------- Choix dans les Réglages : un aperçu par palette ---------- */
 
-/* Chaque aperçu est l'appli en miniature, à ses couleurs : paysage et frise de l'en-tête, puis
-   la page avec une carte et le bouton principal. */
+/* Chaque aperçu est le sac en miniature, à ses couleurs : le nom en noir et la bande d'impression,
+   puis la page avec une carte encadrée et le bouton principal. */
 .e-palettes-titre { margin: var(--e-4) 0 var(--e-2); }
 .e-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: var(--e-2); margin: 0; }
 .e-palette {
@@ -434,7 +376,7 @@
   align-content: start;
   gap: 2px;
   padding: var(--e-2) var(--e-2) 10px;
-  border-radius: var(--e-r-champ);
+  border-radius: var(--e-r-petit);
   background: var(--e-surface);
   box-shadow: 0 0 0 1px var(--e-bordure);
   cursor: pointer;
@@ -444,13 +386,13 @@
 .e-palette:has(input:checked) { box-shadow: 0 0 0 2.5px var(--e-tomate); }
 .e-palette:has(input:checked) .e-palette-nom::after { content: " ✓"; color: var(--e-tomate); }
 .e-palette:has(input:focus-visible) { outline: 2px solid var(--e-tomate); outline-offset: 3px; }
-.e-palette-apercu { display: grid; margin-bottom: 6px; overflow: hidden; border-radius: 9px; background: var(--e-fond); box-shadow: inset 0 0 0 1px var(--e-bordure); }
-.e-palette-ciel { display: block; height: 30px; }
-.e-palette-ciel .e-paysage { display: block; width: 100%; height: 100%; }
-.e-palette-frise { display: block; padding: 3px 6px 0; background: var(--e-fond); }
-.e-palette-frise .e-sommets { display: block; }
+.e-palette-apercu { display: grid; margin-bottom: 6px; overflow: hidden; border-radius: var(--e-r-petit); background: var(--e-fond); box-shadow: inset 0 0 0 1px var(--e-bordure); }
+/* Haut du sac : le nom (barre d'encre épaisse), puis la bande d'impression */
+.e-palette-sac { display: grid; gap: 5px; padding: 8px 8px 0; }
+.e-palette-nom-sac { width: 58%; height: 9px; background: var(--e-texte); }
+.e-palette-bande { height: 9px; margin: 0 -8px; background: var(--e-tomate); }
 .e-palette-page { display: flex; align-items: center; gap: 6px; padding: 8px; }
-.e-palette-carte { flex: 1; height: 12px; border-radius: 4px; background: var(--e-surface); box-shadow: inset 0 0 0 1px var(--e-bordure); }
-.e-palette-bouton { width: 28px; height: 12px; border-radius: 6px; background: var(--e-tomate); }
-.e-palette-nom { color: var(--e-texte); font: 700 1rem/1.25 var(--e-police-etiquette); letter-spacing: 0.01em; }
+.e-palette-carte { flex: 1; height: 12px; background: var(--e-surface); box-shadow: inset 0 0 0 1.5px var(--e-cadre); }
+.e-palette-bouton { width: 28px; height: 12px; border-radius: 2px; background: var(--e-tomate); }
+.e-palette-nom { color: var(--e-texte); font: 800 1rem/1.25 var(--e-police); font-stretch: 75%; letter-spacing: 0.02em; text-transform: uppercase; }
 .e-palette-desc { color: var(--e-texte-2); font: 400 0.8125rem/1.35 var(--e-police); }
