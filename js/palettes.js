@@ -9,8 +9,8 @@
 export const PALETTE_DEFAUT = 'farine';
 
 export const PALETTES = [
-  { id: 'farine', nom: 'Farine', description: 'Papier blanc, encre rouge', fond: { clair: '#f5f5f2', sombre: '#121110' } },
-  { id: 'basilic', nom: 'Basilic', description: 'Vert basilic et tomate', fond: { clair: '#eef2e9', sombre: '#10150d' } },
+  { id: 'farine', nom: 'Farine', description: 'Crème et tomate', fond: { clair: '#f4efe8', sombre: '#141210' } },
+  { id: 'basilic', nom: 'Basilic', description: 'Vert basilic, soleil tomate', fond: { clair: '#eef2e9', sombre: '#10150d' } },
   { id: 'majolique', nom: 'Majolique', description: 'Bleu cobalt et citron', fond: { clair: '#eef2f7', sombre: '#0d1220' } },
   { id: 'aubergine', nom: 'Aubergine', description: 'Violet et orange', fond: { clair: '#f2eef5', sombre: '#151018' } },
   { id: 'braise', nom: 'Braise', description: 'Graphite et braise', fond: { clair: '#eeeff0', sombre: '#0f1012' } },

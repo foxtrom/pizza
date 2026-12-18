@@ -20,29 +20,29 @@ html { font-size: 17px; }
   color-scheme: light;
 
   /* Surfaces */
-  --e-fond: #f5f5f2; /* papier du sac : blanc naturel, ni crème ni beige */
-  --e-fond-translucide: rgb(245 245 242 / 0.92);
+  --e-fond: #f4efe8; /* crème chaud */
+  --e-fond-translucide: rgb(244 239 232 / 0.88);
   --e-surface: #ffffff;
-  --e-surface-translucide: rgb(255 255 255 / 0.9);
-  --e-surface-2: #eaeae5; /* champs, pistes des sélecteurs, versements d'eau */
-  --e-bordure: #d5d4ce; /* décor : séparation douce, jamais seule porteuse d'information */
+  --e-surface-translucide: rgb(255 255 255 / 0.84);
+  --e-surface-2: #ebe4da; /* champs, pistes des sélecteurs, versements d'eau */
+  --e-bordure: #e8e1d7; /* décor : séparation douce, jamais seule porteuse d'information */
 
   /* Textes (contrastes sur le fond, la carte, la surface 2 et la farine) */
-  --e-texte: #161513; /* encre noire : 16,7 à 18,3:1 */
-  --e-texte-2: #57544e; /* 6,4 à 7,5:1 */
-  --e-texte-3: #9b978f; /* décor seulement : points, éléments inactifs */
+  --e-texte: #1d1a17; /* 13,7 à 17,4:1 */
+  --e-texte-2: #6d6359; /* 4,7 à 5,9:1 (au lieu de #877d72, à 3,2:1 sur la surface 2) */
+  --e-texte-3: #a69b8e; /* décor seulement : points, éléments inactifs */
 
-  /* Rouge tomate (rouge d'imprimerie du sac) : action principale, bande de l'en-tête, liens, sélection */
-  --e-tomate: #c4291c; /* blanc dessus 5,7:1 ; sur le fond 5,2:1, sur la surface 2 4,7:1 */
-  --e-tomate-presse: #a3200f;
+  /* Rouge tomate : action principale, liens, sélection */
+  --e-tomate: #b8341b; /* blanc dessus 5,9:1 ; sur le fond 5,2:1, sur la surface 2 4,7:1 (au lieu de #c2391f, à 4,3:1) */
+  --e-tomate-presse: #9e2c16;
   --e-sur-tomate: #ffffff;
-  --e-tomate-doux: #fbe1dc;
-  --e-tomate-texte: #a3200f; /* sur tomate douce et sur la carte : 6 à 7:1 */
-  --e-tomate-ombre: rgb(196 41 28 / 0.26);
+  --e-tomate-doux: #fbe4dc;
+  --e-tomate-texte: #9e2c16; /* sur tomate douce 6,1:1, sur la farine 6,4:1 */
+  --e-tomate-ombre: rgb(184 52 27 / 0.26);
 
-  /* Farine : disque des illustrations, pâton (les cartes sont blanches, cadrées d'encre : css/sac.css) */
-  --e-farine: #ffffff;
-  --e-farine-fonce: #ecebe6;
+  /* Farine : en-tête des cartes, disque des illustrations, pâton */
+  --e-farine: #f7ecd8;
+  --e-farine-fonce: #ecdcbf;
   --e-paton: #fffaf1;
   --e-paton-ombre: #dcc8a4;
 
@@ -61,10 +61,10 @@ html { font-size: 17px; }
 
   /* Sélecteur (Auto · Clair · Sombre) et message temporaire */
   --e-segment-actif: #ffffff;
-  --e-segment-texte: #c4291c;
-  --e-message-fond: #1c1b19;
+  --e-segment-texte: #b8341b;
+  --e-message-fond: #2a2420;
   --e-message-bord: rgb(255 255 255 / 0.08);
-  --e-message-texte: #f2f0ec;
+  --e-message-texte: #f7ecd9;
   --e-message-action: #ff9a80; /* 7,4:1 */
 
   /* Teintes des pizzas types (étape 4) */
@@ -89,10 +89,9 @@ html { font-size: 17px; }
   --e-r-champ: 18px;
   --e-r-pilule: 999px;
 
-  /* Design « Sac de farine » : Archivo (fonts/, hors ligne), de la plus étroite à la normale, comme
-     Brasserie Ensen ; police de l'iPhone en secours */
-  --e-police: "Ensen Archivo", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --e-police-arrondie: "Ensen Archivo", -apple-system, "Segoe UI", sans-serif; /* chiffres mis en avant */
+  /* Polices système Apple */
+  --e-police: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --e-police-arrondie: ui-rounded, -apple-system, "SF Pro Rounded", "Segoe UI", sans-serif;
   --e-police-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -100,23 +99,23 @@ html { font-size: 17px; }
 
 :root[data-theme="sombre"] {
   color-scheme: dark;
-  --e-fond: #121110;
-  --e-fond-translucide: rgb(18 17 16 / 0.9);
-  --e-surface: #1c1b19;
-  --e-surface-translucide: rgb(28 27 25 / 0.9);
-  --e-surface-2: #34322e; /* champs, pistes : 1,38:1 sur la carte (au lieu de 1,16:1) */
-  --e-bordure: #3a3834;
-  --e-texte: #f2f0ec;
-  --e-texte-2: #b2ada4; /* 5,3 à 8,2:1 */
-  --e-texte-3: #7e7a72;
-  --e-tomate: #ff6b55; /* 4,8 à 7,3:1 */
-  --e-tomate-presse: #ff8a76;
-  --e-sur-tomate: #1f0a05;
-  --e-tomate-doux: #3d1d17;
-  --e-tomate-texte: #ff9180;
+  --e-fond: #141210;
+  --e-fond-translucide: rgb(20 18 16 / 0.86);
+  --e-surface: #1f1c19;
+  --e-surface-translucide: rgb(38 34 30 / 0.84);
+  --e-surface-2: #3a3430; /* champs, pistes : 1,38:1 sur la carte (au lieu de 1,16:1) */
+  --e-bordure: #38322d;
+  --e-texte: #f3eee7;
+  --e-texte-2: #b3aa9e; /* 5,3 à 8,2:1 */
+  --e-texte-3: #847a6f;
+  --e-tomate: #ff7a5c; /* 4,8 à 7,3:1 */
+  --e-tomate-presse: #ff9479;
+  --e-sur-tomate: #1f0d07;
+  --e-tomate-doux: #3d221b;
+  --e-tomate-texte: #ff9a80;
   --e-tomate-ombre: rgb(0 0 0 / 0.35);
-  --e-farine: #1c1b19;
-  --e-farine-fonce: #2c2a26;
+  --e-farine: #2b251d;
+  --e-farine-fonce: #3a3126;
   --e-paton: #efe3cc;
   --e-paton-ombre: #b9a27c;
   --e-basilic-doux: #1f2e1d;
@@ -128,9 +127,9 @@ html { font-size: 17px; }
   --e-erreur-plein: #c4362c;
   --e-info: #8cc4e3;
   --e-info-doux: #16293a;
-  --e-segment-actif: #4a4741; /* choix actif plus clair que la piste, comme sur iOS */
-  --e-segment-texte: #ffab9c; /* 5,0:1 */
-  --e-message-fond: #3f3c37; /* message temporaire plus clair que les cartes */
+  --e-segment-actif: #544b43; /* choix actif plus clair que la piste, comme sur iOS */
+  --e-segment-texte: #ffb39f; /* 5,0:1 */
+  --e-message-fond: #4a423b; /* message temporaire plus clair que les cartes */
   --e-message-bord: rgb(255 255 255 / 0.16);
   --e-tomate-teinte: #3a201a;
   --e-creme-teinte: #2d281f;
@@ -142,23 +141,23 @@ html { font-size: 17px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
     color-scheme: dark;
-    --e-fond: #121110;
-    --e-fond-translucide: rgb(18 17 16 / 0.9);
-    --e-surface: #1c1b19;
-    --e-surface-translucide: rgb(28 27 25 / 0.9);
-    --e-surface-2: #34322e;
-    --e-bordure: #3a3834;
-    --e-texte: #f2f0ec;
-    --e-texte-2: #b2ada4;
-    --e-texte-3: #7e7a72;
-    --e-tomate: #ff6b55;
-    --e-tomate-presse: #ff8a76;
-    --e-sur-tomate: #1f0a05;
-    --e-tomate-doux: #3d1d17;
-    --e-tomate-texte: #ff9180;
+    --e-fond: #141210;
+    --e-fond-translucide: rgb(20 18 16 / 0.86);
+    --e-surface: #1f1c19;
+    --e-surface-translucide: rgb(38 34 30 / 0.84);
+    --e-surface-2: #3a3430;
+    --e-bordure: #38322d;
+    --e-texte: #f3eee7;
+    --e-texte-2: #b3aa9e;
+    --e-texte-3: #847a6f;
+    --e-tomate: #ff7a5c;
+    --e-tomate-presse: #ff9479;
+    --e-sur-tomate: #1f0d07;
+    --e-tomate-doux: #3d221b;
+    --e-tomate-texte: #ff9a80;
     --e-tomate-ombre: rgb(0 0 0 / 0.35);
-    --e-farine: #1c1b19;
-    --e-farine-fonce: #2c2a26;
+    --e-farine: #2b251d;
+    --e-farine-fonce: #3a3126;
     --e-paton: #efe3cc;
     --e-paton-ombre: #b9a27c;
     --e-basilic-doux: #1f2e1d;
@@ -170,9 +169,9 @@ html { font-size: 17px; }
     --e-erreur-plein: #c4362c;
     --e-info: #8cc4e3;
     --e-info-doux: #16293a;
-    --e-segment-actif: #4a4741;
-    --e-segment-texte: #ffab9c;
-    --e-message-fond: #3f3c37;
+    --e-segment-actif: #544b43;
+    --e-segment-texte: #ffb39f;
+    --e-message-fond: #4a423b;
     --e-message-bord: rgb(255 255 255 / 0.16);
     --e-tomate-teinte: #3a201a;
     --e-creme-teinte: #2d281f;

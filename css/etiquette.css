@@ -1,0 +1,150 @@
+/* Pizzeria Ensen — design « Famille Ensen » (version 0.4.0).
+
+   L'appli reprend le langage de Brasserie Ensen (son design « Étiquette ») :
+   - en tête de l'écran Fournée, le paysage du Naouri au lever du soleil et la frise de petits
+     sommets, puis « PIZZERIA ENSEN » lettré en Josefin fine et espacée ;
+   - aux couleurs de la pizzeria : le soleil est une tomate, la frise alterne basilic et tomate ;
+   - chaque carte porte un bandeau à la couleur du style de pizza, le style écrit en Courgette ;
+   - titres, noms et chiffres en Josefin Sans ; le reste du texte garde la police de l'iPhone ;
+   - formes plus franches : petits rayons, un filet fin au lieu de l'ombre.
+
+   En-tête clair (et non brun comme sur la Brasserie) : l'appli installée garde une barre d'état
+   « par défaut », heure en noir sur fond clair ; iOS ne relit ce réglage qu'à l'installation.
+
+   Chargée après css/app.css, elle n'en change que l'apparence : mêmes classes, mêmes jetons.
+   Retour au design 0.3 : retirer son <link> dans index.html et sa ligne dans sw.js
+   (ou revenir à la version 0.3.1, gardée sur GitHub : étiquette v0.3.1). */
+
+/* Polices de l'étiquette (licence OFL, voir fonts/LICENCES.txt), disponibles hors ligne */
+@font-face { font-family: "Ensen Josefin"; src: url("../fonts/JosefinSans-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Ensen Josefin"; src: url("../fonts/JosefinSans-LightItalic.ttf") format("truetype"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "Ensen Josefin"; src: url("../fonts/JosefinSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Ensen Courgette"; src: url("../fonts/Courgette-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+
+/* ---------- Jetons ---------- */
+
+:root {
+  --e-police-etiquette: "Ensen Josefin", var(--e-police);
+  --e-police-manuscrite: "Ensen Courgette", cursive;
+  /* Encre des bandeaux de style, identique en clair et en sombre : 5,2:1 (tomate) à 7,9:1 (croûte) */
+  --e-encre: #2b2420;
+  /* Filet des cartes, un peu plus marqué que le séparateur d'origine : il remplace l'ombre */
+  --e-bordure: #e3d9cb;
+  /* Paysage : ciel abricot, lointain sable, soleil tomate ; frise basilic et tomate */
+  --e-ciel: #f0cfa6;
+  --e-lointain: #d9a47a;
+  --e-soleil-etiquette: #d4452b;
+  --e-frise-a: #5f8f3e;
+  --e-frise-b: #d4452b;
+  /* Formes franches : petits rayons, filet fin à la place de l'ombre */
+  --e-r-carte: 14px;
+  --e-r-champ: 12px;
+  --e-ombre: 0 0 0 1px var(--e-bordure);
+}
+
+/* Sombre : le paysage passe au crépuscule, la frise garde ses deux couleurs, adoucies. */
+:root[data-theme="sombre"] {
+  --e-ciel: #3a2a20;
+  --e-lointain: #5a4130;
+  --e-soleil-etiquette: #b5452e;
+  --e-frise-a: #6f9c4f;
+  --e-frise-b: #d0583c;
+  --e-ombre: 0 0 0 1px var(--e-bordure);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --e-ciel: #3a2a20;
+    --e-lointain: #5a4130;
+    --e-soleil-etiquette: #b5452e;
+    --e-frise-a: #6f9c4f;
+    --e-frise-b: #d0583c;
+    --e-ombre: 0 0 0 1px var(--e-bordure);
+  }
+}
+
+/* ---------- En-tête de l'écran Fournée : le haut de l'étiquette ---------- */
+
+.e-marque { padding: 14px 20px 6px; text-align: center; }
+/* Fenêtre du paysage : coins hauts arrondis ; la colline a la couleur du fond et s'y fond */
+.e-marque-paysage { height: clamp(56px, 17vw, 96px); overflow: hidden; border-radius: 14px 14px 0 0; }
+.e-paysage { display: block; width: 100%; height: 100%; }
+.e-paysage .ciel { fill: var(--e-ciel); }
+.e-paysage .soleil { fill: var(--e-soleil-etiquette); }
+.e-paysage .lointain { fill: var(--e-lointain); }
+.e-paysage .colline { fill: var(--e-fond); }
+
+/* Frise de petits sommets, basilic et tomate en alternance. Tuile de deux sommets ; « round »
+   l'ajuste pour un nombre entier de sommets, couleur et découpe ensemble (pas de demi-sommet). */
+.e-sommets,
+.barre-titre::after,
+.entete-grand::after {
+  height: 7px;
+  background: linear-gradient(90deg, var(--e-frise-a) 0 50%, var(--e-frise-b) 50% 100%) 0 0 / 28px 7px round no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7zM15.5 7 21 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 28px 7px round no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7zM15.5 7 21 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 28px 7px round no-repeat;
+}
+.e-marque .e-sommets { margin-top: 6px; }
+
+/* « PIZZERIA » petit et très espacé, « ENSEN » en grand, comme sur l'étiquette de la Brasserie.
+   L'espacement s'ajoute aussi après la dernière lettre : un retrait égal à gauche recentre. */
+.e-lettrage {
+  display: grid;
+  justify-items: center;
+  margin: 14px 0 0;
+  color: var(--e-texte);
+  font-family: var(--e-police-etiquette);
+  font-weight: 300;
+  line-height: 1.05;
+}
+.e-lettrage-petit { font-size: 0.6875rem; letter-spacing: 0.52em; padding-left: 0.52em; }
+.e-lettrage-grand { font-size: 1.875rem; letter-spacing: 0.32em; padding-left: 0.32em; }
+.e-marque-devise { margin: 6px 0 0; color: var(--e-texte-2); font: italic 300 min(0.9375rem, 24px)/1.3 var(--e-police-etiquette); }
+
+/* ---------- Grands titres (Recettes, Carnet, Réglages) : Josefin, frise dessous ---------- */
+
+.entete-grand { flex-wrap: wrap; }
+.entete-grand::after { content: ""; flex: 1 0 100%; margin-top: 4px; }
+.entete-grand h1 { font: 700 min(2rem, 48px)/1.1 var(--e-police-etiquette); letter-spacing: 0.01em; }
+
+/* ---------- Barres de titre (fiches, récap, formulaire) : la frise remplace le filet ---------- */
+
+#entete.collant { box-shadow: none; }
+.barre-titre { position: relative; min-height: 64px; padding-bottom: 12px; }
+.barre-titre::after { content: ""; position: absolute; inset: auto 20px 4px; pointer-events: none; }
+/* La Josefin se place haut dans sa ligne : 3 px de plus en haut l'alignent sur les liens */
+.barre-titre h1 { padding-top: 3px; font: 700 18px/1.2 var(--e-police-etiquette); letter-spacing: 0.02em; }
+
+/* ---------- Cartes : un bandeau à la couleur du style de pizza ---------- */
+
+.carte-bandeau {
+  display: block;
+  padding: 3px 20px 4px;
+  background: var(--style, var(--e-soleil-etiquette));
+  color: var(--e-encre);
+  font: 400 1.0625rem/1.35 var(--e-police-manuscrite);
+  overflow-wrap: anywhere;
+}
+.carte-nom { font: 700 1.25rem/1.2 var(--e-police-etiquette); letter-spacing: 0.01em; }
+.carte-doses .carte-nom { font-size: 1.125rem; }
+.fiche-nom { font: 700 min(1.75rem, 42px)/1.15 var(--e-police-etiquette); letter-spacing: 0.01em; }
+
+/* ---------- Titres de section et libellés : en Josefin, sans capitales ---------- */
+
+.e-titre-section {
+  color: var(--e-texte);
+  font: 700 1.0625rem/1.3 var(--e-police-etiquette);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.libelle-carte { font: 700 0.9375rem/1.3 var(--e-police-etiquette); letter-spacing: 0.01em; text-transform: none; }
+.grille-temp thead th { font: 700 0.875rem/1.3 var(--e-police-etiquette); letter-spacing: 0.01em; text-transform: none; }
+.e-formulaire legend { color: var(--e-texte); font: 700 1rem/1.3 var(--e-police-etiquette); letter-spacing: 0.01em; text-transform: none; }
+#feuille h2 { font: 700 min(1.375rem, 36px)/1.2 var(--e-police-etiquette); letter-spacing: 0.01em; }
+
+/* ---------- Chiffres : en Josefin (pâtons, doses, compteur, champs géants) ---------- */
+
+.chiffre b,
+.dose-valeur,
+.versement strong,
+.compteur-boules #boules,
+.champ-carte input { font-family: var(--e-police-etiquette); }

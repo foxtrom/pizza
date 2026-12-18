@@ -14,7 +14,7 @@ test('hors ligne : le service worker garde une copie de chaque fichier de l’ap
   const liste = lire('sw.js').match(/const FICHIERS = \[([\s\S]*?)\];/)[1];
   const gardes = [...liste.matchAll(/'\.\/([^']*)'/g)].map((m) => m[1]).filter(Boolean).sort();
   const dossier = (nom) => readdirSync(join(RACINE, nom)).map((fichier) => `${nom}/${fichier}`);
-  const polices = dossier('fonts').filter((chemin) => /\.(ttf|woff2?)$/.test(chemin)); // la licence reste à côté, non servie
+  const polices = dossier('fonts').filter((chemin) => chemin.endsWith('.ttf')); // la licence reste à côté, non servie
   const attendus = ['index.html', 'manifest.webmanifest', ...dossier('css'), ...dossier('js'), ...polices, ...dossier('icons')].sort();
   assert.deepEqual(gardes, attendus);
 });
