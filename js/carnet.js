@@ -5,6 +5,7 @@
 
 import { calculerFournee } from './fournee.js';
 import { nouvelId } from './outils.js';
+import { lireRepas, minutesPlanning, normaliserDurees, repasRetenu } from './planning.js';
 
 /** Constats en un toucher : [code, libellé]. */
 export const CONSTATS = [
@@ -32,16 +33,20 @@ export function instantane(recette, f) {
       sel: recette.sel,
       poidsBoule: recette.poidsBoule,
       remiseDefaut: recette.remiseDefaut.map((point) => ({ ...point })),
+      allumageFour: recette.allumageFour, // minutes (planning, depuis la 0.6.0)
+      four: recette.four?.type || '',
     },
     boules: f.boules,
     tempPiece: f.tempPiece,
+    repas: f.repas ?? null, // « 2026-12-26T20:00 » : le planning de la fournée (depuis la 0.6.0)
     levure: f.levure && { ...f.levure },
     doses,
     eau: { ...f.eau },
     tempEau: f.tempEau && { ...f.tempEau },
     pointage: f.pointage && { ...f.pointage },
     remise: f.remise && { ...f.remise },
-    froid: { heures: f.froid.heures, temp: f.froid.temp && [...f.froid.temp] },
+    froid: { heures: f.froid.heures, temp: f.froid.temp && [...f.froid.temp], source: f.froid.source ?? 'recette' },
+    allumage: f.allumage, // minutes
     tempPate: f.tempPate && [...f.tempPate],
     horsGrille: f.horsGrille && [...f.horsGrille],
   };
@@ -51,11 +56,32 @@ const resultatVide = () => ({ note: null, constats: [], commentaire: '', modifie
 
 /** Nouvelle entrée du carnet pour la fournée en cours. */
 export function nouvelleEntree(recette, variables, maintenant = new Date()) {
-  return {
+  const entree = {
     id: nouvelId(),
     date: maintenant.toISOString(),
     ...instantane(recette, calculerFournee(recette, variables)),
     resultat: resultatVide(),
+  };
+  entree.repas = repasRetenu(entree.repas, [], maintenant); // trop ancien : le repas d'une autre fois
+  return entree;
+}
+
+/**
+ * « Refaire cette fournée » : les paramètres d'une fournée du carnet, prêts pour une nouvelle
+ * (boules, pièce, levure, durées). Ce qui est égal à la recette d'aujourd'hui n'est pas « modifié ».
+ */
+export function parametresDepuisEntree(entree, recette) {
+  const { boules, tempPiece } = entree;
+  const aujourdhui = instantane(recette, calculerFournee(recette, { boules, tempPiece }));
+  const deLaRecette = minutesPlanning(aujourdhui);
+  const durees = Object.entries(minutesPlanning(entree)).filter(([code, minutes]) => minutes !== deLaRecette[code]);
+  const pct = entree.levure?.pct ?? null;
+  return {
+    recetteId: recette.id,
+    boules,
+    tempPiece,
+    levurePct: pct === (aujourdhui.levure?.pct ?? null) ? null : pct,
+    durees: normaliserDurees(Object.fromEntries(durees)),
   };
 }
 
@@ -69,6 +95,7 @@ export function normaliserEntree(source) {
   return {
     ...source,
     id: typeof source.id === 'string' && source.id ? source.id : nouvelId(),
+    repas: lireRepas(source.repas) ? source.repas : null,
     resultat: {
       note: Number.isInteger(r.note) && r.note >= 1 && r.note <= 5 ? r.note : null,
       constats: Array.isArray(r.constats) ? [...new Set(r.constats.filter((code) => CODES.has(code)))] : [],

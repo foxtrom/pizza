@@ -16,12 +16,14 @@ import {
   aideTemperature,
   boutonEnregistrer,
   boutonsFormulaire,
+  champsRepas,
   dosesFournee,
   ecranCarnet,
   ecranEntree,
   ecranFormulaire,
   ecranFournee,
   ecranImport,
+  ecranPlanning,
   ecranRecap,
   ecranRecette,
   ecranRecettes,
@@ -30,13 +32,35 @@ import {
   enteteMarque,
   enteteTitre,
   etatResultat,
+  lienPlanning,
+  photoFournee,
+  planningDynamique,
+  prochaineEtapeFournee,
   texteLevure,
   variablesFournee,
   zoneDoublon,
 } from './ecrans.js';
-import { basculerConstat, brouillonResultat, enregistrerResultat, nouvelleEntree, resultatModifie } from './carnet.js';
+import { basculerConstat, brouillonResultat, enregistrerResultat, nouvelleEntree, parametresDepuisEntree, resultatModifie } from './carnet.js';
 import { levureSaisie, lireVariable, verifierVariables } from './fournee.js';
 import { ErreurImport, lireRecettes } from './import.js';
+import {
+  avecHeure,
+  avecJour,
+  deplacerEtape,
+  DUREES,
+  dureesAvecFrigo,
+  etapesPlanning,
+  fichierCalendrier,
+  heureProche,
+  lireHeure,
+  lireRepas,
+  minutesPlanning,
+  normaliserDurees,
+  repasAuPlusTot,
+  repasPropose,
+  saisieHeure,
+  texteRepas,
+} from './planning.js';
 import { grammes, html, pluriel } from './outils.js';
 import {
   champsDepuisEntrees,
@@ -48,7 +72,7 @@ import {
   valeursFormulaire,
 } from './recettes.js';
 import { ligneAction, SYMBOLES } from './composants.js';
-import { confirmer, fermerFeuille, ICONES, ouvrirFeuille, toast } from './ui.js';
+import { confirmer, fermerFeuille, ICONES, ouvrirFeuille, rafraichir, toast } from './ui.js';
 import { PALETTE_DEFAUT, PALETTES } from './palettes.js';
 
 const $ = (selecteur) => document.querySelector(selecteur);
@@ -64,6 +88,9 @@ const etat = {
   import: { texte: '', resultats: null, erreur: null },
   formulaire: null, // { cle, recetteId, valeurs, erreurs, general, origine }
   erreursFournee: {}, // { tempPiece, levure } après un « Valider » refusé
+  deplacement: null, // ce qui a bougé avec l'heure d'une étape (écran du planning, voir planningDynamique)
+  repasAuto: false, // repas proposé par l'appli et pas encore touché : il suit la température de la pièce
+  avantSaisie: null, // repas et durées d'avant la saisie de l'heure d'une étape, tant que le champ est ouvert
   brouillon: null, // résultat en cours de saisie d'une fournée du carnet (perdu sans « Enregistrer »)
   routeAffichee: null,
 };
@@ -178,6 +205,8 @@ function afficher() {
   if (etat.formulaire && etat.formulaire.cle !== route.cle) etat.formulaire = null; // formulaire quitté
   if (etat.brouillon && !(route.page === 'carnet' && route.id === etat.brouillon.id)) etat.brouillon = null; // fiche quittée sans enregistrer
 
+  if (route.page !== 'planning') etat.deplacement = null;
+
   let entete;
   let contenu;
   let actions = '';
@@ -197,6 +226,14 @@ function afficher() {
       onglet = 'fournee';
       entete = enteteTitre('Récap de la fournée', '#/');
       contenu = ecranRecap(etat);
+      break;
+    }
+    case 'planning': {
+      if (!recetteFournee()) return naviguer('#/');
+      preparerRepas();
+      onglet = 'fournee';
+      entete = enteteTitre('Quand faire ma pâte ?', '#/');
+      contenu = ecranPlanning(etat);
       break;
     }
     case 'recettes':
@@ -316,6 +353,7 @@ function rafraichirVariables({ remplirLevure = true } = {}) {
     '#aide-temp': aideTemperature(recette, variables),
     '#aide-levure': aideLevure(recette, variables),
     '#doses-fournee': dosesFournee(recette, variables),
+    '#lien-planning': lienPlanning(etat),
   };
   for (const [selecteur, contenu] of Object.entries(zones)) {
     const zone = $(selecteur);
@@ -336,6 +374,10 @@ function changerBoules(valeur, { depuisSaisie = false } = {}) {
 function changerTemperature(texte) {
   etat.donnees.fournee.tempPiece = lireVariable(texte);
   rafraichirVariables({ remplirLevure: etat.donnees.fournee.levurePct == null });
+  if ($('#planning-dynamique')) { // le champ est aussi sur l'écran du planning
+    if (etat.repasAuto) etat.donnees.fournee.repas = texteRepas(repasPropose(photoFournee(etat)));
+    majPlanning();
+  }
   sauverBientot();
 }
 
@@ -531,6 +573,154 @@ async function supprimerRecette(id) {
 }
 
 /* ================================================================== */
+/* « Quand faire ma pâte ? » : planning à rebours                      */
+/* ================================================================== */
+
+/** En ouvrant le planning sans repas à venir : le premier soir à 20 h qui laisse le temps. */
+function preparerRepas() {
+  const { fournee } = etat.donnees;
+  if (lireRepas(fournee.repas) > new Date()) return;
+  fournee.repas = texteRepas(repasPropose(photoFournee(etat)));
+  etat.repasAuto = true;
+  sauver();
+}
+
+/** Autre jour ou autre heure de repas. calcul : repas retenu → le nouveau. */
+function changerRepas(calcul) {
+  const { fournee } = etat.donnees;
+  const repas = calcul(lireRepas(fournee.repas) ?? repasPropose(photoFournee(etat)));
+  if (!repas || fournee.repas === texteRepas(repas)) return;
+  fournee.repas = texteRepas(repas);
+  etat.repasAuto = false;
+  etat.deplacement = null;
+  majPlanning();
+  sauverBientot();
+}
+
+/** Durée modifiée pour cette fournée (minutes) ; celle de la recette efface la modification. */
+function poserDuree(code, minutes) {
+  const deLaRecette = minutesPlanning(photoFournee(etat, { dureesRecette: true }))[code];
+  const { fournee } = etat.donnees;
+  fournee.durees = normaliserDurees({ ...fournee.durees, [code]: minutes === deLaRecette ? null : minutes });
+}
+
+/** Autre réglage que l'heure d'une étape : le dernier changement d'heure ne se reprend plus. */
+function oublierDeplacement() {
+  etat.deplacement = null;
+  etat.avantSaisie = null; // l'iPhone garde parfois le champ actif quand on touche un bouton
+}
+
+function changerDuree(code, minutes) {
+  if (!DUREES[code] || !minutes) return;
+  etat.repasAuto = false;
+  for (const [c, m] of Object.entries(dureesAvecFrigo(photoFournee(etat), code, minutes))) poserDuree(c, m);
+  oublierDeplacement();
+  majPlanning();
+  sauverBientot();
+}
+
+/**
+ * Heure d'une étape choisie, toujours acceptée : le planning suit, le frigo s'ajuste (deplacerEtape).
+ * calcul : heure actuelle → la nouvelle ; carte : changée sur la grande carte. Tout part de l'état d'avant
+ * la saisie (etat.avantSaisie) : les valeurs de passage du menu ou du clavier ne laissent pas de trace.
+ */
+function changerEtape(etape, calcul, { carte = false } = {}) {
+  etat.repasAuto = false;
+  const { fournee } = etat.donnees;
+  if (etat.avantSaisie) {
+    const { repas, durees, deplacement } = etat.avantSaisie;
+    Object.assign(fournee, { repas, durees });
+    etat.deplacement = deplacement;
+  }
+  const s = photoFournee(etat);
+  const repas = lireRepas(s.repas);
+  const actuelle = etapesPlanning(s, repas).etapes.find((e) => e.code === etape)?.quand;
+  const quand = actuelle && calcul(actuelle);
+  if (quand && texteRepas(quand) !== texteRepas(actuelle)) {
+    const dejaAjustee = etat.deplacement?.avant ?? null;
+    const resultat = deplacerEtape(s, repas, etape, quand, dejaAjustee);
+    const avant = dejaAjustee ?? minutesPlanning(s)[resultat.code];
+    fournee.repas = texteRepas(resultat.repas);
+    poserDuree(resultat.code, resultat.minutes);
+    etat.deplacement = { etape, carte, code: resultat.code, bloc: resultat.bloc, tient: resultat.tient, avant };
+  }
+  majPlanning();
+  sauverBientot();
+}
+
+/** Heure tapée (« 19:30 ») dans un champ : le même jour pour le repas et le début, la plus proche pour une étape. */
+function retenirHeure({ dataset }, heure) {
+  if (dataset.champ === 'repas-heure') changerRepas((repas) => avecHeure(repas, heure));
+  else if (dataset.champ === 'debut-heure') changerEtape('petrissage', (debut) => avecHeure(debut, heure), { carte: true });
+  else changerEtape(dataset.etape, (actuelle) => heureProche(actuelle, heure));
+}
+
+/** Après un changement d'heure : le frigo reprend sa durée d'avant, et c'est l'autre bout du planning qui se décale. */
+function garderDuree() {
+  if (!etat.deplacement) return;
+  const { code, avant, bloc } = etat.deplacement;
+  const s = photoFournee(etat);
+  if (bloc === 'pate') {
+    const decalage = (avant - minutesPlanning(s)[code]) * 60_000;
+    etat.donnees.fournee.repas = texteRepas(new Date(lireRepas(s.repas).getTime() + decalage));
+  }
+  poserDuree(code, avant);
+  oublierDeplacement();
+  majPlanning();
+  sauver();
+}
+
+/**
+ * Redessine ce qui dépend du repas, des durées et des minutes qui passent, sans déranger un champ en
+ * cours de saisie ni un menu ouvert (rafraichir, ui.js).
+ */
+function majPlanning() {
+  const s = photoFournee(etat);
+  const zones = {
+    '#prochaine-etape': () => prochaineEtapeFournee(etat.donnees.fournees),
+    '#lien-planning': () => lienPlanning(etat),
+    '#champs-repas': () => champsRepas(lireRepas(etat.donnees.fournee.repas)),
+    '#planning-dynamique': () =>
+      planningDynamique(s, { recette: photoFournee(etat, { dureesRecette: true }), deplacement: etat.deplacement }),
+  };
+  for (const [selecteur, contenu] of Object.entries(zones)) {
+    const zone = $(selecteur);
+    if (zone) rafraichir(zone, contenu());
+  }
+}
+
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const CACHE_CALENDRIER = 'pizzeria-calendrier'; // lu par sw.js
+const ADRESSE_CALENDRIER = './calendrier.ics';
+
+/**
+ * Les étapes à venir dans le Calendrier, une alerte chacune. Sur l'iPhone, le Calendrier ne
+ * propose « Tout ajouter » que pour une vraie adresse servie en text/calendar (un fichier
+ * blob: ou data: n'ouvre rien dans l'appli installée) : le fichier est confié au service
+ * worker, qui le sert à ./calendrier.ics. Ailleurs, il se télécharge.
+ */
+async function ajouterAuCalendrier() {
+  const s = photoFournee(etat);
+  const repas = lireRepas(s?.repas);
+  if (!repas) return;
+  const maintenant = new Date();
+  const aVenir = etapesPlanning(s, repas).etapes.filter((e) => e.quand > maintenant);
+  if (!aVenir.length) {
+    toast('Aucune étape à venir pour ce repas.');
+    return;
+  }
+  const ics = fichierCalendrier({ etapes: aVenir, nom: s.recette.nom, id: `repas-${s.repas.replace(/\D/g, '')}` }, maintenant);
+  if (IPHONE && navigator.serviceWorker?.controller && 'caches' in window) {
+    const cache = await caches.open(CACHE_CALENDRIER);
+    await cache.put(ADRESSE_CALENDRIER, new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }));
+    location.assign(`${ADRESSE_CALENDRIER}?${maintenant.getTime()}`);
+    return;
+  }
+  telecharger(new File([ics], `pizza-${s.repas.slice(0, 10)}.ics`, { type: 'text/calendar' }));
+  toast('Fichier du Calendrier téléchargé : l’ouvrir pour ajouter les étapes.');
+}
+
+/* ================================================================== */
 /* Sauvegarde : export et restauration                                 */
 /* ================================================================== */
 
@@ -614,12 +804,37 @@ const ACTIONS = {
   moins: () => changerBoules((etat.donnees.fournee.boules ?? 2) - 1),
   plus: () => changerBoules((etat.donnees.fournee.boules ?? 0) + 1),
   utiliser: (bouton) => {
-    Object.assign(etat.donnees.fournee, { recetteId: bouton.dataset.id, levurePct: null });
+    Object.assign(etat.donnees.fournee, { recetteId: bouton.dataset.id, levurePct: null, durees: null });
     corrigerFournee();
     sauver();
     naviguer('#/');
   },
   'valider-fournee': () => validerFournee(),
+  calendrier: () => ajouterAuCalendrier(),
+  'repas-au-plus-tot': () => {
+    const repas = repasAuPlusTot(photoFournee(etat));
+    if (!repas) return;
+    etat.donnees.fournee.repas = texteRepas(repas);
+    oublierDeplacement();
+    majPlanning();
+    sauver();
+  },
+  'garder-duree': () => garderDuree(),
+  refaire: (bouton) => {
+    const entree = trouverEntree(bouton.dataset.id);
+    const recette = entree && trouverRecette(entree.recette.id);
+    if (!recette) return;
+    Object.assign(etat.donnees.fournee, parametresDepuisEntree(entree, recette), { repas: null });
+    sauver();
+    naviguer('#/planning'); // propose un nouveau repas
+    toast('Paramètres de la fournée repris. Choisir l’heure du repas.');
+  },
+  'durees-recette': () => {
+    etat.donnees.fournee.durees = null;
+    oublierDeplacement();
+    majPlanning();
+    sauver();
+  },
   'ajouter-carnet': () => {
     const { recette, variables } = variablesFournee(etat);
     if (!recette || Object.keys(verifierVariables(recette, variables)).length) return;
@@ -771,6 +986,14 @@ function installerEcouteurs() {
       case 'levure':
         changerLevure(element.value);
         break;
+      case 'repas-heure':
+      case 'debut-heure':
+      case 'heure-etape': { // seule une heure complète compte
+        const { texte, heure } = saisieHeure(element.value);
+        if (element.value !== texte) element.value = texte;
+        if (heure) retenirHeure(element, heure);
+        break;
+      }
       case 'texte-import':
         etat.import.texte = element.value;
         break;
@@ -810,8 +1033,8 @@ function installerEcouteurs() {
     }
     switch (element.dataset?.champ) {
       case 'recette':
-        // Autre recette : la dose saisie pour la précédente ne vaut plus.
-        Object.assign(etat.donnees.fournee, { recetteId: element.value, levurePct: null });
+        // Autre recette : la dose et les durées saisies pour la précédente ne valent plus.
+        Object.assign(etat.donnees.fournee, { recetteId: element.value, levurePct: null, durees: null });
         sauver();
         afficher();
         break;
@@ -821,6 +1044,15 @@ function installerEcouteurs() {
         break;
       case 'levure':
         rafraichirVariables(); // remet en forme (« 1,2 » → « 1,20 ») ou reprend la dose de la grille si vidé
+        break;
+      case 'repas-jour':
+        changerRepas((repas) => avecJour(repas, element.value));
+        break;
+      case 'debut-jour':
+        changerEtape('petrissage', (debut) => avecJour(debut, element.value), { carte: true });
+        break;
+      case 'duree':
+        changerDuree(element.dataset.duree, Number(element.value));
         break;
       case 'constat':
         if (etat.brouillon?.id === element.dataset.id) {
@@ -837,9 +1069,31 @@ function installerEcouteurs() {
     }
   });
 
+  // Planning. En entrant dans un champ d'heure, tout est sélectionné : on tape la nouvelle par-dessus.
+  // L'heure d'une étape se recalcule depuis l'état d'avant la saisie. En quittant le champ, « 19 » ou
+  // « 930 » sont lus aussi ; effacé ou illisible, il reprend l'heure retenue.
+  const HEURES_ETAPES = '#debut-jour, #debut-heure, [data-champ="heure-etape"]';
+  document.addEventListener('focusin', ({ target: champ }) => {
+    if (champ.matches?.('.champ-heure')) setTimeout(() => champ.setSelectionRange(0, champ.value.length));
+    if (!champ.matches?.(HEURES_ETAPES)) return;
+    const { repas, durees } = etat.donnees.fournee;
+    etat.avantSaisie = { repas, durees, deplacement: etat.deplacement };
+  });
+  document.addEventListener('focusout', ({ target: champ }) => {
+    if (!champ.matches?.(`.champ-heure, ${HEURES_ETAPES}`)) return;
+    if (champ.matches('.champ-heure') && !lireHeure(champ.value)) { // complète, elle est déjà prise en compte
+      const heure = lireHeure(champ.value, { finie: true });
+      if (heure) retenirHeure(champ, heure);
+    }
+    setTimeout(() => {
+      if (!document.activeElement?.matches(HEURES_ETAPES)) etat.avantSaisie = null;
+      majPlanning();
+    });
+  });
+
   // Touche « OK » du clavier : referme le clavier.
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches?.('#boules, #temp-piece, #levure, [data-champ="nom-import"]')) {
+    if (e.key === 'Enter' && e.target.matches?.('#boules, #temp-piece, #levure, .champ-heure, [data-champ="nom-import"]')) {
       e.preventDefault();
       e.target.blur();
     }
@@ -860,7 +1114,13 @@ function installerEcouteurs() {
   // L'iPhone peut fermer l'appli en arrière-plan : enregistrer tout de suite ce qui attend.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && minuteurSauvegarde) sauver();
+    if (document.visibilityState === 'visible') majPlanning(); // l'heure a tourné pendant l'absence
   });
+
+  // Compte à rebours de la prochaine étape et de l'écran Planning : à jour à la demi-minute.
+  setInterval(() => {
+    if (document.visibilityState === 'visible') majPlanning();
+  }, 30_000);
 }
 
 /* ================================================================== */

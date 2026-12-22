@@ -7,7 +7,7 @@
 // Les caches s'appellent « pizzeria-… » : Brasserie Ensen, publiée sur le même
 // domaine github.io, supprime tous les caches « ensen-… » qui ne sont pas les siens.
 
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const PREFIXE = 'pizzeria-';
 const CACHE = `${PREFIXE}${VERSION}`;
 // Sur l'ordinateur (serveur local), les fichiers frais passent avant la copie : chaque modification
@@ -34,6 +34,7 @@ const FICHIERS = [
   './js/import.js',
   './js/outils.js',
   './js/palettes.js',
+  './js/planning.js',
   './js/recettes.js',
   './js/ui.js',
   './fonts/Courgette-Regular.ttf',
@@ -72,6 +73,24 @@ self.addEventListener('message', (evenement) => {
 self.addEventListener('fetch', (evenement) => {
   const requete = evenement.request;
   if (requete.method !== 'GET' || new URL(requete.url).origin !== self.location.origin) return;
+  // « Ajouter au Calendrier » (js/app.js) : le fichier .ics préparé par l'appli, servi à une vraie
+  // adresse pour que l'iPhone ouvre le Calendrier. Absent : retour à l'appli.
+  if (new URL(requete.url).pathname.endsWith('/calendrier.ics')) {
+    evenement.respondWith(
+      caches
+        .open(`${PREFIXE}calendrier`)
+        .then((cache) => cache.match(requete, { ignoreSearch: true }))
+        .then(
+          (fichier) =>
+            fichier ??
+            new Response('<!doctype html><meta charset="utf-8"><title>Pizzeria Ensen</title><script>history.back()</script>', {
+              status: 404,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            }),
+        ),
+    );
+    return;
+  }
   if (EN_LOCAL) {
     evenement.respondWith(
       fetch(requete).catch(() =>

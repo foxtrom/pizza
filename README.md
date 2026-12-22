@@ -17,6 +17,14 @@ Appli web statique (HTML, CSS, JavaScript, sans dépendance), installable sur l'
 
 **Carnet des fournées** : depuis le récap, « Ajouter au carnet » enregistre une copie figée de la fournée. Après la cuisson, on y note le résultat : une note sur 5, des constats rapides (facile à étaler, collante…) et un commentaire. Le résultat n'est gardé qu'après avoir touché « Enregistrer », en haut à droite. L'écran Fournée rappelle le dernier résultat de la recette choisie, pour ajuster la fournée suivante.
 
+**« Quand faire ma pâte ? » (version 0.6.0)** : un planning à rebours. Depuis l'écran Fournée, on choisit le jour et l'heure de la première pizza ; l'appli remonte le temps avec les durées de la fournée (selon la recette et la température de la pièce) :
+- allumage du four (1 h avant la première pizza, réglable dans chaque recette) ;
+- remise à température après la sortie du frigo, avec son repère : pâton gonflé, souple, qui revient lentement au doigt ;
+- levage au frigo, puis boulage ;
+- pointage en masse, jusqu'au pétrissage.
+
+L'heure de départ s'affiche en grand, puis toutes les étapes jour par jour. Les heures se tapent sur 24 h, quelle que soit la langue du téléphone ou du navigateur (« 1930 » donne 19:30). L'heure de chaque étape se change, et le planning suit : c'est le temps au frigo qui s'ajuste (le pointage, pour une pâte sans frigo). Pétrissage et boulage bougent ensemble sans toucher au repas ; sortie du frigo, four et première pizza bougent ensemble sans toucher au pétrissage. Un bouton permet de garder plutôt la durée du frigo et de décaler l'autre bout du planning. Chaque durée se change aussi dans un menu, sans modifier la recette, et reste pour les fournées suivantes. Le carnet garde les paramètres et les heures de chaque fournée, et « Refaire cette fournée » les reprend pour un nouveau repas. « Ajouter au Calendrier » met les étapes à venir dans le Calendrier de l'iPhone, avec une alerte chacune (elle s'affiche aussi sur la montre). Une fois la fournée ajoutée au carnet, l'écran Fournée affiche en grand la prochaine étape et le temps qu'il reste, jusqu'à la première pizza.
+
 ## Essayer sur l'ordinateur
 
 Avec Node.js installé, depuis ce dossier :
@@ -91,6 +99,7 @@ js/import.js                       lecture du texte Pizza App et du bloc JSON
 js/calculs.js                      doses (pourcentages du boulanger), lecture de la grille entre deux températures
 js/fournee.js                      fournée : variables du jour (boules, pièce, levure) et récap
 js/carnet.js                       carnet des fournées : récap figé et résultat (note, constats, commentaire)
+js/planning.js                     « Quand faire ma pâte ? » : étapes à rebours, prochaine étape, fichier du Calendrier
 js/recettes.js                     modèle d'une recette, grille par température, formulaire
 js/donnees.js, js/db.js            données, sauvegarde, stockage local (IndexedDB)
 js/exemples.js                     les deux recettes du cahier des charges, préchargées

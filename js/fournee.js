@@ -85,17 +85,28 @@ export function calculerFournee(recette, variables) {
     remise = { ...lireColonne(points, tempPiece), source: 'defaut' };
   }
 
+  // Durées modifiées pour cette fournée (minutes, écran du planning) : elles passent devant la recette.
+  const durees = variables.durees ?? {};
+  const saisie = (minutes) => ({ valeur: minutes / 60, calculee: false, limite: null, source: 'saisie' });
+  if (durees.pointage != null) pointage = saisie(durees.pointage);
+  if (durees.remise != null) remise = saisie(durees.remise);
+  const froid = durees.frigo != null && recette.froid.heures > 0
+    ? { ...recette.froid, heures: durees.frigo / 60, source: 'saisie' }
+    : recette.froid;
+
   const plage = plageGrille(recette);
   return {
     boules,
     tempPiece,
+    repas: variables.repas ?? null, // heure du repas (planning à rebours, js/planning.js)
     levure,
     doses,
     eau: versementsEau(doses.exact.eau, recette.premierVersement),
     tempEau: grille.tempEau.valeur != null ? grille.tempEau : null,
     pointage,
     remise,
-    froid: recette.froid,
+    froid,
+    allumage: durees.allumage ?? recette.allumageFour, // minutes
     tempPate: recette.tempPate,
     horsGrille:
       tempPiece != null && plage && plage[0] < plage[1] && (tempPiece < plage[0] || tempPiece > plage[1]) ? plage : null,

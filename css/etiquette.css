@@ -147,4 +147,4 @@
 .dose-valeur,
 .versement strong,
 .compteur-boules #boules,
-.champ-carte input { font-family: var(--e-police-etiquette); }
+.champ-carte .valeur input { font-family: var(--e-police-etiquette); }

@@ -16,7 +16,7 @@ export const REMISE_DEFAUT = [
   { temp: 20, heures: 4 },
   { temp: 30, heures: 2.5 },
 ]; // remise à température après le frigo, quand la grille ne la donne pas
-export const ALLUMAGE_FOUR_DEFAUT = 30; // minutes avant la première pizza
+export const ALLUMAGE_FOUR_DEFAUT = 60; // minutes avant la première pizza (30 avant la 0.6.0, voir donnees.js)
 export const PREMIER_VERSEMENT_DEFAUT = 85; // % de l'eau versée au début du pétrissage, le reste en bassinage
 
 export const TYPES_LEVURE = {
@@ -210,7 +210,7 @@ export function valeursFormulaire(recette = null) {
     return {
       nom: '', style: 'Napolitaine', farine: '', boules: '', poidsBoule: '', hydratation: '', sel: '',
       premierVersement: texteNombre(PREMIER_VERSEMENT_DEFAUT, 1), typeLevure: 'LBF', grille: [{ ...LIGNE_VIDE }],
-      pointage: '', froidHeures: '', froidMin: '', froidMax: '', notes: '',
+      pointage: '', froidHeures: '', froidMin: '', froidMax: '', allumageFour: texteNombre(ALLUMAGE_FOUR_DEFAUT, 0), notes: '',
     };
   }
   const [froidMin, froidMax] = recette.froid.temp ?? [null, null];
@@ -241,6 +241,7 @@ export function valeursFormulaire(recette = null) {
     froidHeures: texteNombre(recette.froid.heures),
     froidMin: texteNombre(froidMin, 1),
     froidMax: froidMax != null && froidMax !== froidMin ? texteNombre(froidMax, 1) : '',
+    allumageFour: texteNombre(recette.allumageFour, 0),
     notes: recette.notes,
   };
 }
@@ -314,6 +315,11 @@ export function recetteDepuisFormulaire(champs, existante = null, { source = 'ma
   const premierVersement = lire('premierVersement', champs.premierVersement, 'premierVersement') ?? PREMIER_VERSEMENT_DEFAUT;
   const pointage = lire('pointage', champs.pointage, 'pointage');
   const froidHeures = lire('froidHeures', champs.froidHeures, 'froidHeures');
+  // Allumage du four (planning) : champ vidé → 1 h ; absent (texte importé) → celui de la recette remplacée
+  const allumageFour =
+    lire('allumageFour', champs.allumageFour, 'allumageFour', { entier: true }) ??
+    (champs.allumageFour === undefined ? existante?.allumageFour : null) ??
+    ALLUMAGE_FOUR_DEFAUT;
   // Température du frigo : pense-bête, jamais utilisé dans un calcul. Une valeur illisible est ignorée.
   const temperatureFrigo = (cle) => {
     const t = lireNombre(champs[cle]);
@@ -384,6 +390,7 @@ export function recetteDepuisFormulaire(champs, existante = null, { source = 'ma
     grille: grille.sort((a, b) => a.temp - b.temp),
     pointage,
     froid: { heures: froidHeures, temp: versPlage([froidMin, froidMax]) },
+    allumageFour,
     notes: String(champs.notes ?? '').trim(),
     modifieLe: new Date().toISOString(),
   });

@@ -187,6 +187,7 @@ Le pied donne les pâtons, le poids, l'hydratation et la durée au frigo. La mê
 **Rappel** (écran Fournée). Lien avec icône, texte et chevron.
 - `--e-basilic-doux` : dernier résultat, avec le carnet.
 - `--e-alerte-fond` : fournée qui attend son résultat, avec l'horloge.
+- Carte blanche avec le calendrier en tomate : « Quand faire ma pâte ? », titre en Josefin tomate, puis l'heure du repas et du pétrissage (ou une invitation à la choisir).
 
 **Constat.** Pilule `--e-surface-2` de 44 px ; choisie, elle passe en tomate douce avec un liseré et une coche.
 
@@ -211,10 +212,15 @@ Le pied donne les pâtons, le poids, l'hydratation et la durée au frigo. La mê
 
 **Message temporaire.** Fond brun foncé (plus clair que les cartes en sombre, avec un bord léger), texte à la taille de l'iPhone, action en tomate clair. Il flotte au-dessus de la barre d'onglets ou de la barre d'actions.
 
-**Compte à rebours** (étape 3).
-- Grande carte, avec l'étape en cours en titre : « Pointage en masse ».
-- Temps restant en très grand.
-- Fine barre de progression rouge tomate, puis l'étape suivante en gris.
+**Moment** (`.moment`, version 0.6.0). Carte blanche ouverte par un bandeau tomate des cartes napolitaines, écrit en Courgette, comme le style de pizza sur les cartes recette.
+- « Prochaine étape », en tête de l'écran Fournée : l'étape en titre (Josefin), le temps restant en très grand (« dans 2 h 45 », Josefin tomate, chiffres à chasse fixe), le jour et l'heure, le repère de l'étape en gris ; au pied, l'étape suivante et la recette, avec un chevron vers la fiche du carnet. Elle se met à jour toutes les 30 secondes et disparaît après la première pizza.
+- « Commencer la pâte », sur l'écran du planning : le jour, puis l'heure du pétrissage en 3,5 rem, puis « dans 3 jours et 8 h » ; au pied, sous un filet, « Changer l’heure de début » : le jour et l'heure.
+
+**Jour et heure** (`.jour-heure`). Côte à côte : le jour dans un menu en français (« Samedi 26 déc. »), l'heure dans un champ (`.champ-heure`) qui se tape sur 24 h, valeur centrée en Josefin ; l'un sous l'autre en texte agrandi. Jamais le sélecteur d'heure du navigateur : il suit la langue de l'appareil et peut afficher « 07:30 PM ». Quatre chiffres suffisent (« 1930 » devient « 19:30 ») ; en entrant dans le champ, tout est sélectionné.
+
+**Heure du repas.** Une carte (`.champ-repas`) avec le jour et l'heure, celle-ci plus grande. Dessous, la température de la pièce sur une ligne (`.champ-piece`), libellé à gauche et valeur à droite.
+
+**Frise des étapes** (`.frise-planning`). Dans une carte blanche, groupée par jour (« Vendredi 25 déc. » en Josefin). Chaque étape : l'heure à gauche en Josefin, dans un champ de 44 px, tapée sur 24 h, un fil tomate clair avec un point tomate, le titre en gras, le détail en gris et la durée dans un menu de 44 px (`.duree-etape`). Une durée modifiée le dit en toutes lettres dessous, en tomate, avec celle de la recette. Une étape passée est grisée, son point devient un rond creux (la forme le dit, pas seulement la couleur), et VoiceOver lit « Passée ». En texte agrandi, l'heure passe au-dessus de l'étape.
 
 **Carte pizza type** (étape 4).
 - En-tête teinté selon la base : `--e-tomate-teinte` pour une base tomate, `--e-creme-teinte` pour une base blanche.

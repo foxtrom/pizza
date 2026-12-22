@@ -23,7 +23,7 @@ test('sauvegarde : export puis restauration redonnent les mêmes données', () =
   assert.equal(exporteLe, '2026-11-12T19:30:00.000Z');
   assert.deepEqual(restaurees.recettes, donnees.recettes);
   assert.deepEqual(restaurees.fournee, donnees.fournee);
-  assert.deepEqual(restaurees.reglages, { theme: 'sombre', palette: 'majolique' });
+  assert.deepEqual(restaurees.reglages, { theme: 'sombre', palette: 'majolique', allumage1h: true });
   assert.equal(restaurees.meta.derniereSauvegarde, exporteLe);
 });
 

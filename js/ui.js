@@ -132,3 +132,50 @@ export function confirmer({ titre, message, ok = 'Confirmer', danger = false }) 
     );
   });
 }
+
+/* ---------- Mise à jour d'une zone sans déranger un champ ou un menu ouvert ---------- */
+
+/**
+ * Remplace le contenu d'une zone en ne touchant que ce qui change : le champ en cours de saisie (et
+ * le sélecteur de l'iPhone ouvert dessus) reste en place. Les éléments répétés se repèrent par leur id.
+ */
+export function rafraichir(zone, contenu) {
+  const modele = document.createElement('template');
+  modele.innerHTML = String(contenu);
+  accorder(zone, modele.content);
+}
+
+function accorder(ancien, nouveau) {
+  let courant = ancien.firstChild;
+  const retirer = () => {
+    const suivant = courant.nextSibling;
+    courant.remove();
+    courant = suivant;
+  };
+  for (const n of [...nouveau.childNodes]) {
+    if (n.id) {
+      let connu = courant;
+      while (connu && connu.id !== n.id) connu = connu.nextSibling;
+      if (connu) while (courant !== connu) retirer();
+    }
+    if (!courant || courant.nodeName !== n.nodeName || (courant.id ?? '') !== (n.id ?? '')) {
+      ancien.insertBefore(n, courant);
+      continue;
+    }
+    if (n.nodeType === Node.ELEMENT_NODE) accorderElement(courant, n);
+    else if (courant.nodeValue !== n.nodeValue) courant.nodeValue = n.nodeValue;
+    courant = courant.nextSibling;
+  }
+  while (courant) retirer();
+}
+
+function accorderElement(ancien, nouveau) {
+  for (const { name } of [...ancien.attributes]) if (!nouveau.hasAttribute(name)) ancien.removeAttribute(name);
+  for (const { name, value } of nouveau.attributes) if (ancien.getAttribute(name) !== value) ancien.setAttribute(name, value);
+  accorder(ancien, nouveau);
+  if (ancien === document.activeElement && ancien.nodeName === 'INPUT') return; // saisie en cours
+  if (ancien.nodeName === 'INPUT' || ancien.nodeName === 'SELECT') {
+    const valeur = ancien.nodeName === 'INPUT' ? nouveau.getAttribute('value') ?? '' : nouveau.value;
+    if (ancien.value !== valeur) ancien.value = valeur;
+  }
+}

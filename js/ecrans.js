@@ -23,6 +23,20 @@ import { recetteDuMemeNom, TYPES_LEVURE } from './recettes.js';
 import { aideAlerte, badge, ligneAction, message, noteCompacte, noteEditable, points, SYMBOLES, vide } from './composants.js';
 import { ICONES, ILLUSTRATIONS, PAYSAGE } from './ui.js';
 import { PALETTES } from './palettes.js';
+import {
+  choixDuree,
+  choixJours,
+  dansCombien,
+  etapesPlanning,
+  heureMinute,
+  jour,
+  lireRepas,
+  minutesPlanning,
+  planningEnCours,
+  repasRetenu,
+  repasAuPlusTot,
+  texteJour,
+} from './planning.js';
 
 const coche = (vrai) => (vrai ? brut('checked') : '');
 const invalide = (message) => (message ? brut('aria-invalid="true"') : '');
@@ -160,7 +174,8 @@ export function aideTemperature(recette, fournee, erreur = null) {
 export function variablesFournee(etat) {
   const { recettes, fournee } = etat.donnees;
   const recette = recettes.find((r) => r.id === fournee.recetteId) ?? recettes[0] ?? null;
-  return { recette, variables: { ...fournee, boules: fournee.boules ?? recette?.boules ?? 1 } };
+  const repas = repasRetenu(fournee.repas, etat.donnees.fournees);
+  return { recette, variables: { ...fournee, repas, boules: fournee.boules ?? recette?.boules ?? 1 } };
 }
 
 export function ecranFournee(etat, erreurs = {}) {
@@ -168,6 +183,7 @@ export function ecranFournee(etat, erreurs = {}) {
   if (!recettes.length) return videRecettes('Aucune recette enregistrée.', SYMBOLES.part);
   const { recette, variables: f } = variablesFournee(etat);
   return html`
+    <div id="prochaine-etape">${prochaineEtapeFournee(etat.donnees.fournees)}</div>
     <h2 class="e-titre-section">Recette</h2>
     <div class="choix-recettes" role="radiogroup" aria-label="Recette">
       ${recettes.map(
@@ -205,6 +221,7 @@ export function ecranFournee(etat, erreurs = {}) {
     </div>
     <div id="aide-temp">${aideTemperature(recette, f, erreurs.tempPiece)}</div>
     <div id="aide-levure">${aideLevure(recette, f, erreurs.levure)}</div>
+    <div id="lien-planning" class="rappels">${lienPlanning(etat)}</div>
     <div id="doses-fournee">${dosesFournee(recette, f)}</div>
     <button type="button" class="e-btn e-btn--principal e-btn--large" data-action="valider-fournee">Valider</button>
     <p class="e-aide centre">Valider ouvre le récap : température de l’eau, pointage, frigo et remise à température.</p>`;
@@ -280,13 +297,17 @@ function vueRecap(s) {
   const [p1, p2] = r.remiseDefaut;
   const notePointage = !s.pointage
     ? 'non précisé dans la recette'
+    : s.pointage.source === 'saisie'
+    ? 'modifié pour cette fournée'
     : s.pointage.source === 'recette'
       ? 'durée de la recette'
       : s.pointage.calculee && !s.pointage.limite
         ? 'calculé entre deux températures de la grille'
         : 'selon la grille de la recette';
   const noteRemise =
-    s.remise?.source === 'defaut'
+    s.remise?.source === 'saisie'
+      ? 'modifiée pour cette fournée'
+      : s.remise?.source === 'defaut'
       ? `par défaut : ${duree(p1.heures)} à ${degres(p1.temp)}, ${duree(p2.heures)} à ${degres(p2.temp)}`
       : 'selon la grille de la recette';
 
@@ -310,21 +331,264 @@ function vueRecap(s) {
       <h3 class="e-titre-section">Fermentation</h3>
       <dl class="infos">
         <dt>Pointage en masse</dt><dd>${s.pointage ? texteLu(s.pointage, formatDuree) : '—'}<small>${notePointage}</small></dd>
-        <dt>Frigo</dt><dd>${s.froid.heures != null ? duree(s.froid.heures) : '—'}${s.froid.temp ? html`<small>à ${plage(s.froid.temp, '°C')}</small>` : ''}</dd>
+        <dt>Frigo</dt><dd>${s.froid.heures != null ? duree(s.froid.heures) : '—'}${s.froid.temp ? html`<small>à ${plage(s.froid.temp, '°C')}</small>` : ''}${s.froid.source === 'saisie' ? html`<small>modifié pour cette fournée</small>` : ''}</dd>
         <dt>Remise à température</dt><dd>${s.remise?.valeur != null ? texteLu(s.remise, formatDuree) : '—'}<small>${noteRemise}</small></dd>
       </dl>
       <p class="e-aide">Repère de remise à température : pâton gonflé, souple, qui revient lentement au doigt.</p>
-    </section>`;
+    </section>
+    ${blocPlanning(s)}`;
 }
 
 export function ecranRecap(etat) {
-  const { recette, variables } = variablesFournee(etat);
-  return html`${vueRecap(instantane(recette, calculerFournee(recette, variables)))}
+  return html`${vueRecap(photoFournee(etat))}
     <div class="e-pile actions-bas">
       <button type="button" class="e-btn e-btn--principal e-btn--large" data-action="ajouter-carnet">${SYMBOLES.carnet}Ajouter au carnet</button>
       <a class="e-btn e-btn--secondaire e-btn--large" href="#/">${SYMBOLES.retour}Modifier les variables</a>
     </div>
     <p class="e-aide centre">Le carnet garde ce récap ; le résultat s’y note après la cuisson.</p>`;
+}
+
+/* ================================================================== */
+/* « Quand faire ma pâte ? » : planning à rebours (calculs dans planning.js) */
+/* ================================================================== */
+
+/** Photo de la fournée en cours (recette et variables du jour), comme le récap. dureesRecette : sans les durées modifiées. */
+export function photoFournee(etat, { dureesRecette = false } = {}) {
+  const { recette, variables } = variablesFournee(etat);
+  return recette ? instantane(recette, calculerFournee(recette, dureesRecette ? { ...variables, durees: null } : variables)) : null;
+}
+
+/** « demain à 18:45 », « vendredi 25 déc. à 18:45 ». */
+const quandLisible = (date, maintenant = new Date()) => `${jour(date, maintenant)} à ${heureMinute(date)}`;
+const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+/** Écran Fournée : le lien vers le planning, avec l'heure de départ s'il y a un repas à venir. */
+export function lienPlanning(etat, maintenant = new Date()) {
+  const s = photoFournee(etat);
+  const repas = lireRepas(s?.repas);
+  let detail = 'Choisir l’heure du repas : chaque étape à rebours, jusqu’au pétrissage.';
+  if (repas > maintenant) {
+    const { debut } = etapesPlanning(s, repas);
+    detail = `Pizzas ${quandLisible(repas, maintenant)}${debut ? `, pétrissage ${quandLisible(debut, maintenant)}` : ''}.`;
+  }
+  return html`<a class="rappel rappel--planning" href="#/planning">
+    ${SYMBOLES.calendrier}
+    <span class="rappel-texte"><b>Quand faire ma pâte ?</b><span>${detail}</span></span>
+    ${SYMBOLES.suivant}
+  </a>`;
+}
+
+/**
+ * Écran Fournée, tout en haut : la prochaine étape de la fournée en cours (ajoutée au carnet
+ * avec une heure de repas à venir), et le temps qu'il reste. Vide sinon.
+ */
+export function prochaineEtapeFournee(fournees, maintenant = new Date()) {
+  const enCours = planningEnCours(fournees, maintenant);
+  if (!enCours) return '';
+  const { entree, etape, suivante } = enCours;
+  return html`<a class="moment moment--lien" href="#/carnet/${entree.id}">
+    <span class="moment-bandeau">Prochaine étape</span>
+    <span class="moment-corps">
+      <strong class="moment-titre">${etape.titre}</strong>
+      <span class="moment-grand">${dansCombien(etape.quand, maintenant)}</span>
+      <span class="moment-quand">${majuscule(quandLisible(etape.quand, maintenant))}</span>
+      ${etape.detail ? html`<span class="moment-detail">${etape.detail}</span>` : ''}
+    </span>
+    <span class="moment-pied">
+      <span>${suivante ? `Ensuite : ${suivante.titre.toLowerCase()}, ${quandLisible(suivante.quand, maintenant)}` : 'Bonne cuisson !'}<small>${entree.recette.nom}</small></span>
+      ${SYMBOLES.suivant}
+    </span>
+  </a>`;
+}
+
+const LIBELLES_DUREE = { pointage: 'Pointage', frigo: 'Frigo', remise: 'Remise à température', allumage: 'Allumage' };
+
+/** Menu de la durée d'une étape, avec le rappel de la recette si elle a été modifiée. */
+function reglageDuree(code, titre, actuelle, recette) {
+  const modifiee = actuelle !== recette;
+  return html`<label class="duree-etape">
+      <span>${code === 'remise' && titre === 'Boulage' ? 'Apprêt' : LIBELLES_DUREE[code]}</span>
+      <select id="duree-${code}" data-champ="duree" data-duree="${code}">
+        ${actuelle == null ? html`<option value="" selected>À choisir</option>` : ''}
+        ${choixDuree(code, actuelle, recette).map((m) => html`<option value="${m}" ${m === actuelle ? brut('selected') : ''}>${duree(m / 60)}</option>`)}
+      </select>
+    </label>
+    ${modifiee ? html`<small class="duree-note">Modifiée${recette == null ? '' : ` (recette : ${duree(recette / 60)})`}.</small>` : ''}`;
+}
+
+/** Champ d'une heure, tapée sur 24 h (« 1930 » devient « 19:30 »). reste : attributs propres au champ. */
+const champHeure = (date, reste) => html`<input class="champ-heure" type="text" inputmode="numeric" value="${date ? heureMinute(date) : ''}" placeholder="hh:mm" autocomplete="off" enterkeyhint="done" ${reste}>`;
+
+/** Le jour (menu, en français) et l'heure, côte à côte. prefixe : 'repas' ou 'debut' ; plage : voir choixJours. */
+function champsJourHeure(prefixe, nom, date, plageJours, maintenant) {
+  return html`<div class="jour-heure">
+      <select id="${prefixe}-jour" data-champ="${prefixe}-jour" aria-label="Jour ${nom}">
+        ${date ? '' : html`<option value="" selected>Jour</option>`}
+        ${choixJours(date, plageJours, maintenant).map((j) => html`<option value="${texteJour(j)}" ${date && texteJour(j) === texteJour(date) ? brut('selected') : ''}>${majuscule(jour(j, maintenant))}</option>`)}
+      </select>
+      ${champHeure(date, html`id="${prefixe}-heure" data-champ="${prefixe}-heure" aria-label="Heure ${nom}, sur 24 heures"`)}
+    </div>`;
+}
+
+/**
+ * Une étape de la frise : heure (modifiable), titre, détail, durée réglable ; une étape passée est
+ * atténuée (et dite à VoiceOver). suite : message sous l'étape dont on vient de changer l'heure.
+ */
+function etapeFrise(e, actuelles, recette, maintenant, suite) {
+  const passee = e.quand && e.quand <= maintenant;
+  return html`<li id="etape-${e.code}" class="etape-planning${passee ? ' passee' : ''}">
+    ${e.quand
+      ? html`<div class="etape-heure">${champHeure(e.quand, html`id="heure-${e.code}" data-champ="heure-etape" data-etape="${e.code}" aria-label="Heure : ${e.titre}, sur 24 heures"`)}</div>`
+      : html`<div class="etape-heure etape-sans-heure">—</div>`}
+    <div class="etape-texte">
+      <strong>${passee ? html`<span class="e-cache">Passée : </span>` : ''}${e.titre}</strong>
+      <span>${e.note ?? e.detail}</span>
+      ${e.duree ? reglageDuree(e.duree, e.titre, actuelles[e.duree], recette[e.duree]) : ''}
+      ${suite}
+    </div>
+  </li>`;
+}
+
+/** Les étapes groupées par jour : « Vendredi 25 déc. », puis ses étapes. */
+function frisePlanning(etapes, actuelles, recette, maintenant, deplacee, suite) {
+  const morceaux = [];
+  let jourCourant = null;
+  for (const e of etapes) {
+    const j = e.quand ? jour(e.quand, maintenant) : jourCourant;
+    if (j && j !== jourCourant) {
+      morceaux.push(html`<li class="jour-planning">${majuscule(j)}</li>`);
+      jourCourant = j;
+    }
+    morceaux.push(etapeFrise(e, actuelles, recette, maintenant, e.code === deplacee ? suite : ''));
+  }
+  return html`<ol class="frise-planning">${morceaux}</ol>`;
+}
+
+const LIBELLES_MANQUE = { pointage: 'du pointage', remise: 'de la remise à température' };
+
+/** Le repas : le jour et l'heure de la première pizza. date : celle retenue, même passée. */
+export const champsRepas = (date, maintenant = new Date()) => html`<span class="libelle-carte" id="titre-repas">Première pizza au four</span>
+  ${champsJourHeure('repas', 'du repas', date, { de: 0, a: 30 }, maintenant)}`;
+
+/** Heure de départ, en grand : le jour, l'heure du pétrissage, le temps qu'il reste ; au pied, de quoi la changer. */
+function carteDepart(debut, maintenant) {
+  return html`<section class="moment" id="depart" aria-label="Commencer la pâte">
+    <span class="moment-bandeau">Commencer la pâte</span>
+    <span class="moment-corps">
+      <span class="moment-jour">${majuscule(jour(debut, maintenant))}</span>
+      <strong class="moment-grand moment-heure">${heureMinute(debut)}</strong>
+      <span class="moment-quand">${dansCombien(debut, maintenant)}</span>
+    </span>
+    <div class="moment-reglage" role="group" aria-labelledby="titre-debut">
+      <span id="titre-debut">Changer l’heure de début</span>
+      ${champsJourHeure('debut', 'du début', debut, { de: -2, a: 30 }, maintenant)}
+    </div>
+  </section>`;
+}
+
+/**
+ * Heure d'une étape changée : ce que le frigo a absorbé, et l'autre choix (garder sa durée et décaler
+ * l'autre bout du planning) ; ou, s'il ne pouvait pas, tout le planning décalé. Voir deplacerEtape.
+ */
+function messageDeplacement({ code, bloc, tient, avant }, minutes, debut, repas, maintenant) {
+  const nom = code === 'frigo' ? 'Frigo' : 'Pointage';
+  if (!tient) {
+    return html`<div class="e-message e-message--info"><span>
+      Le ${nom.toLowerCase()} ne peut pas absorber un tel écart : il garde ${duree(minutes[code] / 60)} et tout le planning se décale. Pétrissage ${quandLisible(debut, maintenant)}, pizzas ${quandLisible(repas, maintenant)}.
+    </span></div>`;
+  }
+  const ecart = avant - minutes[code];
+  if (!ecart) return '';
+  const [reste, bouge, nomBouge] = bloc === 'pate' ? [repas, new Date(repas.getTime() + ecart * 60_000), 'pizzas'] : [debut, new Date(debut.getTime() - ecart * 60_000), 'pétrissage'];
+  const quand = jour(bouge, maintenant) === jour(reste, maintenant) ? `à ${heureMinute(bouge)}` : quandLisible(bouge, maintenant);
+  return html`<div class="e-message e-message--info message-choix"><span>
+    ${nom} : ${duree(minutes[code] / 60)} au lieu de ${duree(avant / 60)}. ${bloc === 'pate' ? 'Les pizzas restent' : 'Le pétrissage reste'} ${quandLisible(reste, maintenant)}.
+    <button type="button" class="e-btn e-btn--secondaire e-btn--petit" data-action="garder-duree">Garder ${duree(avant / 60)}, ${nomBouge} ${quand}</button>
+  </span></div>`;
+}
+
+/**
+ * Partie de l'écran Planning qui suit l'heure du repas, les durées et l'heure qu'il est : départ,
+ * messages, étapes, bouton du Calendrier. Redessinée à chaque changement (app.js).
+ * recette : photo de la fournée avec les durées de la recette ; deplacement : ce qui a bougé juste
+ * après un changement d'heure, { etape, carte (changée sur la grande carte), code, bloc, tient, avant }.
+ */
+export function planningDynamique(s, { recette = s, deplacement = null, maintenant = new Date() } = {}) {
+  const repas = lireRepas(s?.repas);
+  if (!repas) return message('info', 'Choisir le jour et l’heure de la première pizza.');
+  const { etapes, manque, debut } = etapesPlanning(s, repas);
+  const actuelles = minutesPlanning(s);
+  const deLaRecette = minutesPlanning(recette);
+  const auPlusTot = repasAuPlusTot(s, maintenant);
+  const aVenir = etapes.some((e) => e.quand > maintenant);
+  const tropTard = debut && debut <= maintenant;
+  const suite = deplacement && debut ? messageDeplacement(deplacement, actuelles, debut, repas, maintenant) : '';
+  const modifiees = Object.keys(actuelles).some((code) => actuelles[code] !== deLaRecette[code]);
+  return html`
+    ${debut ? carteDepart(debut, maintenant) : ''}
+    ${manque.length
+      ? message('alerte', s.tempPiece == null
+          ? 'Saisir la température de la pièce : les durées et l’heure de début en dépendent.'
+          : `Durée ${manque.map((m) => LIBELLES_MANQUE[m]).join(' et ')} absente de la recette : la choisir dans les étapes ci-dessous pour avoir l’heure de départ.`)
+      : ''}
+    ${deplacement?.carte ? suite : ''}
+    ${tropTard && aVenir
+      ? html`<div class="e-message e-message--alerte message-choix">${SYMBOLES.alerte}<span>
+          L’heure du pétrissage est passée (${dansCombien(debut, maintenant)}). Pâte déjà faite ? Les étapes à venir restent justes. Sinon, repas au plus tôt : ${quandLisible(auPlusTot, maintenant)}.
+          <button type="button" class="e-btn e-btn--secondaire e-btn--petit" data-action="repas-au-plus-tot">Repas au plus tôt</button>
+        </span></div>`
+      : ''}
+    ${!aVenir ? message('alerte', 'Ce repas est passé : choisir une nouvelle heure.') : ''}
+    <h2 class="e-titre-section">Les étapes</h2>
+    <section class="carte carte-planning">${frisePlanning(etapes, actuelles, deLaRecette, maintenant, deplacement?.carte ? null : deplacement?.etape, suite)}</section>
+    <p class="e-aide">${actuelles.frigo
+      ? 'Changer l’heure ou la durée d’une étape : le planning suit, et c’est le temps au frigo qui s’ajuste.'
+      : 'Changer l’heure d’une étape : le planning suit, et c’est le pointage qui s’ajuste.'} Changer le repas, en haut, recalcule tout à rebours. Pour une heure, quatre chiffres suffisent : 1930 donne 19:30.</p>
+    <p class="e-aide">Les durées restent pour les prochaines fournées de cette recette, sans modifier la recette.</p>
+    ${modifiees
+      ? html`<button type="button" class="e-btn e-btn--discret e-btn--petit" data-action="durees-recette">Reprendre les durées de la recette</button>`
+      : ''}
+    ${aVenir && debut
+      ? html`<div class="e-pile actions-bas">
+          <button type="button" class="e-btn e-btn--principal e-btn--large" data-action="calendrier">${SYMBOLES.calendrier}Ajouter au Calendrier</button>
+        </div>
+        <p class="e-aide centre">Une alerte à chaque étape à venir, qui s’affiche aussi sur la montre.</p>`
+      : ''}`;
+}
+
+/** Écran « Quand faire ma pâte ? » : l'heure du repas, et tout le reste à rebours. */
+export function ecranPlanning(etat, maintenant = new Date()) {
+  const s = photoFournee(etat);
+  const r = s.recette;
+  return html`
+    <div class="fiche-tete">
+      <p class="e-secondaire">${pluriel(s.boules, 'boule')} de ${grammes(r.poidsBoule)}</p>
+      <h2 class="fiche-nom">${r.nom}</h2>
+    </div>
+    <h2 class="e-titre-section">Le repas</h2>
+    <div class="champ-carte champ-repas" id="champs-repas" role="group" aria-labelledby="titre-repas">${champsRepas(lireRepas(etat.donnees.fournee.repas), maintenant)}</div>
+    <label class="champ-carte champ-piece">
+      <span class="libelle-carte">Température de la pièce</span>
+      <span class="valeur">
+        <input id="temp-piece" type="text" inputmode="decimal" value="${s.tempPiece == null ? '' : nombre(s.tempPiece, 1)}" data-champ="temp-piece" placeholder="—" autocomplete="off" enterkeyhint="done">
+        <span class="e-unite">°C</span>
+      </span>
+    </label>
+    <div id="planning-dynamique">${planningDynamique(s, { recette: photoFournee(etat, { dureesRecette: true }), deplacement: etat.deplacement, maintenant })}</div>
+    <p class="e-aide centre">Au pétrissage : « Valider », puis « Ajouter au carnet ». L’écran Fournée affiche alors la prochaine étape en grand.</p>`;
+}
+
+/** Récap et carnet : l'heure de chaque étape de la fournée (s'il y avait une heure de repas). */
+function blocPlanning(s) {
+  const repas = lireRepas(s.repas);
+  if (!repas) return '';
+  const { etapes } = etapesPlanning(s, repas);
+  return html`<section class="e-bloc">
+    <h3 class="e-titre-section">${SYMBOLES.calendrier}Planning</h3>
+    <dl class="infos">
+      ${etapes.map((e) => html`<dt>${e.titre}</dt><dd>${e.quand ? html`${heureMinute(e.quand)}<small>${jour(e.quand)}${e.code === 'four' ? `, ${duree(minutesPlanning(s).allumage / 60)} avant` : ''}</small>` : '—'}</dd>`)}
+    </dl>
+  </section>`;
 }
 
 /* ================================================================== */
@@ -386,6 +650,7 @@ export function ecranCarnet(etat) {
         <span class="carte-texte">
           <strong class="carte-nom">${dateFournee(e.date)}</strong>
           <small class="carte-sous">${e.recette.nom}</small>
+          ${e.repas ? html`<small class="carte-sous">Pizzas ${quandLisible(lireRepas(e.repas))}</small>` : ''}
           <span class="e-badges">${aUnResultat(e)
             ? e.resultat.constats.map((code) => badge('neutre', libelleConstat(code)))
             : badge('attente', 'Résultat à compléter')}</span>
@@ -439,6 +704,12 @@ export function ecranEntree(etat, e, brouillon) {
       <div id="etat-resultat">${etatResultat(e, brouillon)}</div>
     </section>
     ${vueRecap(e)}
+    ${etat.donnees.recettes.some((recette) => recette.id === e.recette.id)
+      ? html`<div class="e-pile actions-bas">
+          <button type="button" class="e-btn e-btn--principal e-btn--large" data-action="refaire" data-id="${e.id}">${SYMBOLES.horloge}Refaire cette fournée</button>
+        </div>
+        <p class="e-aide centre">Reprend les boules, la pièce, la levure et les durées, pour un nouveau repas.</p>`
+      : ''}
     <button type="button" class="e-btn e-btn--danger e-btn--large actions-bas" data-action="supprimer-entree" data-id="${e.id}">Supprimer cette fournée</button>`;
 }
 
@@ -773,6 +1044,13 @@ export function ecranFormulaire(etat, recette = null) {
       <p class="e-aide">Pointage : durée fixe (« Levage à TA » dans Pizza App), utilisée quand la grille n’en donne pas. Frigo : « Levage à CT ».</p>
       <input type="hidden" name="froidMin" value="${v.froidMin ?? ''}">
       <input type="hidden" name="froidMax" value="${v.froidMax ?? ''}">
+    </fieldset>
+    <fieldset>
+      <legend>Four</legend>
+      <div class="e-deux-colonnes">
+        ${nombreSaisi('allumageFour', 'Allumage', { mode: 'numeric', unite: 'min' })}
+      </div>
+      <p class="e-aide">Temps de chauffe avant la première pizza, pour « Quand faire ma pâte ? ».</p>
     </fieldset>
     <fieldset>
       <legend>Notes</legend>
